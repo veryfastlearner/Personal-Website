@@ -5,6 +5,7 @@ dateStart: "09/01/2025"
 dateEnd: "Current"
 lang: fr
 featured: false
+interests: ["dev"]
 ---
 
 - Conception et développement d'une application Web de réservation de circuits à moto.

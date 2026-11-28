@@ -1,12 +1,15 @@
 ---
 import { t, localizePath, type Locale } from "@i18n";
 import { getLocalizedHrefs } from "@lib/alternates";
+import DestinationWheelNav from "@components/DestinationWheelNav.astro";
+import type { InterestId } from "@lib/wheel";
 
 type Props = {
   locale?: Locale;
+  interest?: InterestId;
 };
 
-const { locale = "en" } = Astro.props;
+const { locale = "en", interest } = Astro.props;
 
 const pathname = Astro.url.pathname.replace(/\/$/, "") || "/";
 
@@ -28,10 +31,12 @@ const { en: enHref, fr: frHref } = await getLocalizedHrefs(pathname);
       const active =
         pathname === href ||
         (item.href !== "/" && pathname.startsWith(href));
+      const interestHref =
+        interest && item.href !== "/" ? `${href}?interest=${interest}` : href;
 
       return (
         <a
-          href={href}
+          href={interestHref}
           class:list={["nav-item", { active }]}
           aria-current={active ? "page" : undefined}
         >
@@ -59,9 +64,28 @@ const { en: enHref, fr: frHref } = await getLocalizedHrefs(pathname);
       FR
     </a>
   </nav>
+  <DestinationWheelNav locale={locale} activeInterest={interest} />
 </header>
 
 <script>
+  (function preserveInterestInNav() {
+    const interest = new URLSearchParams(window.location.search).get("interest");
+    if (!interest || !["cybersecurity", "dev", "ai", "data", "physics"].includes(interest)) {
+      return;
+    }
+    document.querySelectorAll<HTMLAnchorElement>(".glass-nav a[href]").forEach((link) => {
+      const path = link.pathname.replace(/\/$/, "");
+      if (![ "/blog", "/work", "/projects", "/fr/blog", "/fr/work", "/fr/projects" ].includes(path)) {
+        return;
+      }
+      const url = new URL(link.href);
+      if (!url.search) {
+        url.searchParams.set("interest", interest);
+        link.href = url.href;
+      }
+    });
+  })();
+
   let cleanupNav: (() => void) | undefined;
 
   function initNavPill() {

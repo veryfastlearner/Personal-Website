@@ -1,0 +1,106 @@
+---
+import { getCollection } from "astro:content";
+import Container from "@components/Container.astro";
+import PageLayout from "@layouts/PageLayout.astro";
+import PostsSection from "@components/sections/PostsSection.astro";
+import WorkSection from "@components/sections/WorkSection.astro";
+import ProjectsSection from "@components/sections/ProjectsSection.astro";
+import ContactSection from "@components/sections/ContactSection.astro";
+import {
+  getInterestSkills,
+  getWheelDestination,
+  isContentInterestId,
+  type ContentInterestId,
+  type InterestId,
+} from "@lib/wheel";
+import { SITE } from "@consts";
+import { t, type Locale } from "@i18n";
+
+interface Props {
+  locale: Locale;
+  destination: InterestId;
+}
+
+const { locale, destination } = Astro.props;
+
+const base = locale === "fr" ? "/fr" : "";
+const activeInterest = isContentInterestId(destination) ? destination : undefined;
+const dest = getWheelDestination(destination, locale);
+
+const hasInterest = (entry: { data: { interests: readonly ContentInterestId[] } }) =>
+  activeInterest ? entry.data.interests.includes(activeInterest) : false;
+
+const posts = (await getCollection("blog", (p) => p.data.lang === locale && !p.data.draft))
+  .filter(hasInterest)
+  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
+  .slice(0, SITE.NUM_POSTS_ON_HOMEPAGE);
+
+const projects = (await getCollection("projects", (p) => p.data.lang === locale && !p.data.draft))
+  .filter(hasInterest)
+  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
+  .slice(0, SITE.NUM_PROJECTS_ON_HOMEPAGE);
+
+const work = (await getCollection("work", (p) => p.data.lang === locale && p.data.featured))
+  .filter(hasInterest)
+  .sort((a, b) => new Date(b.data.dateStart).valueOf() - new Date(a.data.dateStart).valueOf())
+  .slice(0, SITE.NUM_WORKS_ON_HOMEPAGE);
+
+const skills = activeInterest ? getInterestSkills(activeInterest, locale) : [];
+
+const interestQuery = `?interest=${destination}`;
+const title = dest.name;
+const description = dest.tagline;
+---
+
+<PageLayout title={title} description={description} locale={locale} interest={destination}>
+  <Container>
+    <div class="animate space-y-16">
+      <article class="space-y-4">
+        <h1 class="font-semibold text-black dark:text-white">{dest.name}</h1>
+        <p class="font-semibold text-black dark:text-white italic">{dest.tagline}</p>
+        <p class="text-black/60 dark:text-white/60 leading-relaxed max-w-2xl">
+          {dest.copy}
+        </p>
+      </article>
+
+      <section class="space-y-4" style="--animate-index: 2">
+        <h2 class="font-semibold text-black dark:text-white">
+          {t(locale, "section.skills")}
+        </h2>
+        {skills.length > 0 ? (
+          <ul class="flex flex-wrap gap-2">
+            {skills.map((skill) => (
+              <li
+                class="rounded-full border border-black/15 dark:border-white/20 px-3 py-1.5 text-sm text-black/70 dark:text-white/70"
+              >
+                {skill}
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p class="text-black/60 dark:text-white/60">{t(locale, "section.noSkills")}</p>
+        )}
+      </section>
+
+      <PostsSection
+        posts={posts}
+        locale={locale}
+        seeAllHref={`${base}/blog${interestQuery}`}
+        animateIndex={3}
+      />
+      <WorkSection
+        work={work}
+        locale={locale}
+        seeAllHref={`${base}/work${interestQuery}`}
+        animateIndex={4}
+      />
+      <ProjectsSection
+        projects={projects}
+        locale={locale}
+        seeAllHref={`${base}/projects${interestQuery}`}
+        animateIndex={5}
+      />
+      <ContactSection locale={locale} animateIndex={6} />
+    </div>
+  </Container>
+</PageLayout>

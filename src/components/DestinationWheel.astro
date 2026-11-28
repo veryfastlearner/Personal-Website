@@ -1,0 +1,885 @@
+---
+import { t, type Locale } from "@i18n";
+import type { InterestId, WheelDestination } from "@lib/wheel";
+import { HOME_DESTINATION } from "@lib/wheel";
+
+interface Props {
+  locale?: Locale;
+  destinations?: readonly WheelDestination[];
+  homeDestination?: WheelDestination;
+  activeInterest?: InterestId;
+}
+
+const {
+  locale = "en",
+  destinations = [],
+  homeDestination = HOME_DESTINATION,
+  activeInterest,
+} = Astro.props;
+
+const VIEWBOX_CENTER = 200;
+const OUTER_RADIUS = 172;
+const INNER_RADIUS = 80;
+const LABEL_RADIUS = 140;
+const SEGMENT_GAP_DEGREES = 3;
+
+function polar(radius: number, degrees: number): { x: number; y: number } {
+  const radians = (degrees * Math.PI) / 180;
+  return {
+    x: Math.round((VIEWBOX_CENTER + radius * Math.sin(radians)) * 100) / 100,
+    y: Math.round((VIEWBOX_CENTER - radius * Math.cos(radians)) * 100) / 100,
+  };
+}
+
+const count = destinations.length;
+const sweep = count ? 360 / count : 0;
+const gap = count ? Math.min(SEGMENT_GAP_DEGREES, sweep / 4) : 0;
+
+const segments = destinations.map((destination, index) => {
+  const start = index * sweep - sweep / 2 + gap / 2;
+  const end = index * sweep + sweep / 2 - gap / 2;
+  const mid = index * sweep;
+  const outerStart = polar(OUTER_RADIUS, start);
+  const outerEnd = polar(OUTER_RADIUS, end);
+  const innerEnd = polar(INNER_RADIUS, end);
+  const innerStart = polar(INNER_RADIUS, start);
+  const largeArc = sweep - gap > 180 ? 1 : 0;
+  const label = polar(LABEL_RADIUS, mid);
+  const path = [
+    `M ${outerStart.x} ${outerStart.y}`,
+    `A ${OUTER_RADIUS} ${OUTER_RADIUS} 0 ${largeArc} 1 ${outerEnd.x} ${outerEnd.y}`,
+    `L ${innerEnd.x} ${innerEnd.y}`,
+    `A ${INNER_RADIUS} ${INNER_RADIUS} 0 ${largeArc} 0 ${innerStart.x} ${innerStart.y}`,
+    "Z",
+  ].join(" ");
+  return {
+    destination,
+    path,
+    labelX: label.x,
+    labelY: label.y,
+    midAngle: mid,
+  };
+});
+
+const compassTicks = Array.from({ length: 36 }, (_, i) => {
+  const angle = i * 10;
+  const isMajor = i % 3 === 0;
+  const inner = polar(isMajor ? 179 : 182, angle);
+  const outer = polar(isMajor ? 189 : 187, angle);
+  return { x1: inner.x, y1: inner.y, x2: outer.x, y2: outer.y, isMajor };
+});
+
+const initialInterest = activeInterest ?? destinations[0]?.id ?? "home";
+const isHomeActive = initialInterest === "home";
+const activeIndex = Math.max(0, destinations.findIndex((d) => d.id === initialInterest));
+const selected = isHomeActive
+  ? homeDestination
+  : segments[activeIndex]?.destination ?? homeDestination;
+
+const labels = {
+  portalHome: t(locale, "wheel.portal.home"),
+  portalDestination: t(locale, "wheel.portal.destination"),
+  statusAvailable: t(locale, "wheel.status.available"),
+  statusComing: t(locale, "wheel.status.coming"),
+  exploreHome: t(locale, "wheel.explore.home"),
+  exploreAvailable: t(locale, "wheel.explore.available"),
+  exploreComing: t(locale, "wheel.explore.coming"),
+  announceAvailable: t(locale, "wheel.announce.available"),
+  announceComing: t(locale, "wheel.announce.coming"),
+  comingSoon: t(locale, "wheel.status.coming"),
+};
+---
+
+<section
+  class="wheel"
+  id="destination-wheel"
+  data-locale={locale}
+  data-active={initialInterest}
+  data-home={JSON.stringify(homeDestination)}
+  data-destinations={JSON.stringify(destinations)}
+  data-labels={JSON.stringify(labels)}
+>
+  <h2 class="sr-only" id="destination-wheel-title">{t(locale, "wheel.title")}</h2>
+
+  <div class="wheel__layout">
+    <div class="wheel__stage">
+      <svg
+        class="wheel__svg"
+        viewBox="0 0 400 400"
+        role="radiogroup"
+        aria-labelledby="destination-wheel-title"
+        aria-describedby="destination-wheel-hint"
+      >
+        <title>{t(locale, "wheel.aria.title")}</title>
+        <desc>
+          {t(locale, "wheel.overlay.title")}: {[homeDestination.name, ...destinations.map((d) => d.name)].join(", ")}.
+        </desc>
+
+        <!-- Compass bezel -->
+        <g class="wheel__bezel" aria-hidden="true">
+          <circle cx="200" cy="200" r="192" class="wheel__bezel-ring" />
+          <circle cx="200" cy="200" r="176" class="wheel__bezel-inner" />
+          {compassTicks.map((tick) => (
+            <line
+              class="wheel__tick"
+              class:list={{ "is-major": tick.isMajor }}
+              x1={tick.x1}
+              y1={tick.y1}
+              x2={tick.x2}
+              y2={tick.y2}
+            />
+          ))}
+          <circle cx="200" cy="200" r="72" class="wheel__inner-ring" />
+        </g>
+
+        <!-- Destination sectors -->
+        {segments.map((segment, index) => (
+          <g
+            class="wheel__segment"
+            class:list={{ "is-selected": !isHomeActive && index === activeIndex }}
+            data-wheel-index={index}
+            role="radio"
+            aria-checked={!isHomeActive && index === activeIndex}
+            aria-label={
+              segment.destination.available
+                ? segment.destination.name
+                : `${segment.destination.name}, ${labels.comingSoon}`
+            }
+            tabindex={!isHomeActive && index === activeIndex ? 0 : -1}
+          >
+            <title>{segment.destination.name}</title>
+            <path class="wheel__sector" d={segment.path} />
+
+            <g
+              class="wheel__label"
+              aria-hidden="true"
+              transform={`translate(${segment.labelX} ${segment.labelY})`}
+            >
+              <circle
+                class="wheel__pip"
+                cx="-14"
+                cy="-15"
+                r="2.5"
+                fill={segment.destination.color}
+              />
+              <text
+                class="wheel__label-index"
+                x="4"
+                y="-12"
+                text-anchor="middle"
+                style="font-size: 8px; letter-spacing: 0.15em;"
+              >
+                0{index + 1}
+              </text>
+              <text
+                class="wheel__label-name"
+                x="0"
+                y="10"
+                text-anchor="middle"
+                style="font-size: 12px; letter-spacing: 0.02em;"
+              >
+                {segment.destination.abbrev ?? segment.destination.name}
+              </text>
+            </g>
+          </g>
+        ))}
+
+        <!-- Center hub: Home destination -->
+        <g
+          class="wheel__hub"
+          class:list={{ "is-selected": isHomeActive }}
+          role="radio"
+          aria-checked={isHomeActive}
+          aria-label={t(locale, "wheel.aria.home")}
+          tabindex={isHomeActive ? 0 : -1}
+        >
+          <title>{t(locale, "wheel.hub.home")}</title>
+          <circle cx="200" cy="200" r="62" class="wheel__hub-ring" />
+          <circle cx="200" cy="200" r="54" class="wheel__hub-bg" />
+          <g class="wheel__hub-mark" transform="translate(200, 194)">
+            <path
+              d="M-8 1.5 L0 -6 L8 1.5"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.5"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+            <path
+              d="M-5.5 1.5 L-5.5 8 L5.5 8 L5.5 1.5"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.4"
+              stroke-linecap="round"
+            />
+          </g>
+          <text class="wheel__hub-brand" x="200" y="214" text-anchor="middle">
+            {t(locale, "wheel.hub.home")}
+          </text>
+        </g>
+      </svg>
+    </div>
+
+    <div class="wheel__panel">
+      <div class="wheel__meta">
+        <p class="wheel__eyebrow">
+          {selected.id === "home" ? t(locale, "wheel.portal.home") : t(locale, "wheel.portal.destination")}
+        </p>
+        <span
+          class="wheel__status"
+          class:list={{ "is-coming-soon": !selected.available }}
+        >
+          {selected.available ? t(locale, "wheel.status.available") : t(locale, "wheel.status.coming")}
+        </span>
+      </div>
+
+      <h2 class="wheel__country">{selected.name}</h2>
+      <p class="wheel__tagline">{selected.tagline}</p>
+
+      <p class="wheel__copy">{selected.copy}</p>
+
+      <button
+        type="button"
+        class="wheel__explore"
+      >
+        <span>
+          {selected.id === "home"
+            ? t(locale, "wheel.explore.home")
+            : selected.available
+              ? t(locale, "wheel.explore.available")
+              : t(locale, "wheel.explore.coming")}
+        </span>
+        {selected.available && (
+          <svg class="wheel__arrow" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+            <path
+              d="M5 12h14M13 6l6 6-6 6"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.75"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+        )}
+      </button>
+    </div>
+  </div>
+
+  <p class="wheel__hint" id="destination-wheel-hint">
+    {t(locale, "wheel.hint")}
+  </p>
+
+  <p class="sr-only" aria-live="polite" id="destination-wheel-announce">
+    {selected.available ? `${selected.name}: ${t(locale, "wheel.announce.available")}` : `${selected.name}, ${t(locale, "wheel.announce.coming")}`}
+  </p>
+</section>
+
+<style>
+  :global(.wheel) {
+    --color-accent: #d4a96a;
+    --color-accent-hover: #e3bd86;
+    --color-bg: #f5f5f4;
+    --color-surface: #ffffff;
+    --color-sector: #f0edea;
+    --color-sector-hover: #e7e5e4;
+    --color-sector-active: #d6d3d1;
+    --color-text: #1c1917;
+    --color-muted: #78716c;
+    --color-line: rgba(28, 25, 23, 0.18);
+    --font-display: Lora, serif;
+    --font-body: Inter, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+    --fast: 150ms;
+    --enter: 200ms;
+    color: var(--color-text);
+    font-family: var(--font-body);
+  }
+
+  :global(html.dark .wheel) {
+    --color-bg: #1c1917;
+    --color-surface: #1c1917;
+    --color-sector: #1c1917;
+    --color-sector-hover: #292524;
+    --color-sector-active: #3d3531;
+    --color-text: #f5f5f4;
+    --color-muted: #a8a29e;
+    --color-line: rgba(245, 245, 244, 0.1);
+  }
+
+  .wheel {
+    color: var(--color-text);
+  }
+
+  .wheel__layout {
+    display: grid;
+    gap: clamp(1.75rem, 4vw, 3.5rem);
+    align-items: center;
+    max-width: 980px;
+    margin: 0 auto;
+  }
+
+  @media (min-width: 860px) {
+    .wheel__layout {
+      grid-template-columns: minmax(0, 1.05fr) minmax(280px, 0.95fr);
+    }
+  }
+
+  .wheel__stage {
+    width: min(100%, 420px);
+    margin: 0 auto;
+  }
+
+  .wheel__svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    user-select: none;
+  }
+
+  .wheel__bezel-ring {
+    fill: none;
+    stroke: var(--color-line);
+    stroke-width: 1;
+  }
+
+  .wheel__bezel-inner,
+  .wheel__inner-ring {
+    fill: none;
+    stroke: rgba(212, 169, 106, 0.16);
+    stroke-width: 0.75;
+  }
+
+  .wheel__tick {
+    stroke: var(--color-line);
+    stroke-width: 0.75;
+  }
+
+  .wheel__tick.is-major {
+    stroke: rgba(212, 169, 106, 0.36);
+    stroke-width: 1;
+  }
+
+  .wheel__segment {
+    outline: none;
+    cursor: pointer;
+  }
+
+  .wheel__segment[aria-disabled="true"],
+  .wheel__segment.is-disabled {
+    cursor: default;
+  }
+
+  .wheel__sector {
+    fill: var(--color-sector);
+    stroke: var(--color-line);
+    stroke-width: 1;
+    transition:
+      fill var(--fast) var(--ease-out),
+      stroke var(--fast) var(--ease-out),
+      opacity var(--fast) var(--ease-out);
+  }
+
+  .wheel__segment.is-disabled .wheel__sector {
+    opacity: 0.45;
+  }
+
+  .wheel__segment:hover .wheel__sector,
+  .wheel__segment:focus-visible .wheel__sector,
+  .wheel__segment.is-selected .wheel__sector {
+    fill: var(--color-sector-hover);
+    stroke: rgba(212, 169, 106, 0.55);
+  }
+
+  .wheel__segment.is-selected .wheel__sector {
+    fill: var(--color-sector-active);
+    stroke: var(--color-accent);
+    stroke-width: 1.5;
+    opacity: 1;
+  }
+
+  .wheel__segment:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 6px;
+    border-radius: 50%;
+  }
+
+  .wheel__label {
+    pointer-events: none;
+    opacity: 0.72;
+    transition: opacity var(--fast) var(--ease-out);
+  }
+
+  .wheel__segment.is-selected .wheel__label,
+  .wheel__segment:hover .wheel__label,
+  .wheel__segment:focus-visible .wheel__label {
+    opacity: 1;
+  }
+
+  .wheel__pip {
+    opacity: 0.85;
+  }
+
+  .wheel__label-index {
+    fill: var(--color-muted);
+    font-family: var(--font-body);
+    font-size: 9.5px;
+    font-weight: 600;
+    letter-spacing: 0.2em;
+    transition: fill var(--fast) var(--ease-out);
+  }
+
+  .wheel__segment.is-selected .wheel__label-index,
+  .wheel__segment:hover .wheel__label-index {
+    fill: var(--color-accent);
+  }
+
+  .wheel__label-name {
+    fill: var(--color-text);
+    font-family: var(--font-display);
+    font-weight: 400;
+    letter-spacing: 0.03em;
+    filter: drop-shadow(0 0 1px rgba(0, 0, 0, 0.45));
+  }
+
+  @media (max-width: 480px) {
+    .wheel__label-name {
+      font-size: 14px;
+    }
+  }
+
+  .wheel__hub {
+    cursor: pointer;
+    outline: none;
+  }
+
+  .wheel__hub-ring {
+    fill: none;
+    stroke: rgba(212, 169, 106, 0.2);
+    stroke-width: 0.75;
+    stroke-dasharray: 2 3;
+    transition: stroke var(--fast) var(--ease-out);
+  }
+
+  .wheel__hub-bg {
+    fill: var(--color-bg);
+    stroke: var(--color-line);
+    stroke-width: 1;
+    transition:
+      stroke var(--fast) var(--ease-out),
+      fill var(--fast) var(--ease-out);
+  }
+
+  .wheel__hub-mark {
+    color: var(--color-muted);
+    transition: color var(--fast) var(--ease-out);
+  }
+
+  .wheel__hub-brand {
+    fill: var(--color-muted);
+    font-family: var(--font-body);
+    font-size: 9px;
+    font-weight: 600;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    transition: fill var(--fast) var(--ease-out);
+  }
+
+  .wheel__hub:hover .wheel__hub-bg,
+  .wheel__hub:focus-visible .wheel__hub-bg,
+  .wheel__hub.is-selected .wheel__hub-bg {
+    stroke: var(--color-accent);
+    stroke-width: 1.5;
+    fill: var(--color-sector-active);
+  }
+
+  .wheel__hub:hover .wheel__hub-ring,
+  .wheel__hub:focus-visible .wheel__hub-ring,
+  .wheel__hub.is-selected .wheel__hub-ring {
+    stroke: rgba(212, 169, 106, 0.55);
+  }
+
+  .wheel__hub:hover .wheel__hub-mark,
+  .wheel__hub:focus-visible .wheel__hub-mark,
+  .wheel__hub.is-selected .wheel__hub-mark {
+    color: var(--color-accent);
+  }
+
+  .wheel__hub:hover .wheel__hub-brand,
+  .wheel__hub:focus-visible .wheel__hub-brand,
+  .wheel__hub.is-selected .wheel__hub-brand {
+    fill: var(--color-text);
+  }
+
+  .wheel__hub:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 8px;
+    border-radius: 50%;
+  }
+
+  .wheel__panel {
+    padding: clamp(0.5rem, 2vw, 1rem) 0;
+    border-top: 1px solid var(--color-line);
+    border-bottom: 1px solid var(--color-line);
+  }
+
+  .wheel__meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-bottom: 1rem;
+    margin-bottom: 1.25rem;
+    border-bottom: 1px solid var(--color-line);
+  }
+
+  .wheel__eyebrow {
+    margin: 0;
+    color: var(--color-accent);
+    font-size: 0.68rem;
+    font-weight: 600;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+  }
+
+  .wheel__status {
+    color: var(--color-muted);
+    font-size: 0.68rem;
+    font-weight: 500;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+  }
+
+  .wheel__status.is-coming-soon {
+    color: var(--color-accent);
+  }
+
+  .wheel__country {
+    margin: 0;
+    color: var(--color-text);
+    font-family: var(--font-display);
+    font-size: clamp(2.1rem, 4vw, 3.1rem);
+    font-weight: 400;
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+  }
+
+  .wheel__tagline {
+    margin: 0.65rem 0 0;
+    color: var(--color-muted);
+    font-family: var(--font-display);
+    font-style: italic;
+    font-size: 1.02rem;
+    line-height: 1.45;
+  }
+
+  .wheel__copy {
+    max-width: 40ch;
+    margin: 1.15rem 0 1.75rem;
+    color: var(--color-muted);
+    font-size: 0.9rem;
+    line-height: 1.7;
+  }
+
+  .wheel__explore {
+    display: inline-flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    width: 100%;
+    min-height: 3rem;
+    padding: 0.85rem 1.35rem;
+    border: 1px solid var(--color-accent);
+    border-radius: 6px;
+    background: var(--color-accent);
+    color: #1c1917;
+    font: inherit;
+    font-size: 0.82rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition:
+      background-color var(--fast) var(--ease-out),
+      border-color var(--fast) var(--ease-out);
+  }
+
+  .wheel__arrow {
+    transition: transform var(--fast) var(--ease-out);
+  }
+
+  .wheel__explore:hover:not(:disabled) {
+    background: var(--color-accent-hover);
+    border-color: var(--color-accent-hover);
+  }
+
+  .wheel__explore:hover:not(:disabled) .wheel__arrow {
+    transform: translateX(3px);
+  }
+
+  .wheel__explore:focus-visible {
+    outline: 2px solid var(--color-text);
+    outline-offset: 3px;
+  }
+
+  .wheel__explore:disabled {
+    background: transparent;
+    border-color: var(--color-line);
+    color: var(--color-muted);
+    cursor: not-allowed;
+  }
+
+  .wheel__hint {
+    max-width: 380px;
+    margin: 1.5rem auto 0;
+    color: var(--color-muted);
+    font-size: 0.76rem;
+    letter-spacing: 0.04em;
+    line-height: 1.5;
+    text-align: center;
+  }
+
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .wheel__segment {
+      animation: wheel-fade-in var(--enter) var(--ease-out) both;
+    }
+
+    .wheel__segment:nth-of-type(1) {
+      animation-delay: 20ms;
+    }
+
+    .wheel__segment:nth-of-type(2) {
+      animation-delay: 60ms;
+    }
+
+    .wheel__segment:nth-of-type(3) {
+      animation-delay: 100ms;
+    }
+
+    .wheel__segment:nth-of-type(4) {
+      animation-delay: 140ms;
+    }
+
+    .wheel__segment:nth-of-type(5) {
+      animation-delay: 180ms;
+    }
+
+    .wheel__hub {
+      animation: wheel-fade-in var(--enter) var(--ease-out) 120ms both;
+    }
+  }
+
+  @keyframes wheel-fade-in {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .wheel__sector,
+    .wheel__label,
+    .wheel__label-index,
+    .wheel__explore,
+    .wheel__arrow,
+    .wheel__hub-ring,
+    .wheel__hub-bg,
+    .wheel__hub-mark,
+    .wheel__hub-brand,
+    .wheel__segment,
+    .wheel__hub {
+      transition: none !important;
+      animation: none !important;
+    }
+
+    .wheel__explore:hover:not(:disabled) .wheel__arrow {
+      transform: none;
+    }
+  }
+</style>
+
+<script>
+  (function () {
+    const root = document.getElementById("destination-wheel");
+    if (!root) return;
+
+    const destinations = JSON.parse(root.dataset.destinations || "[]");
+    const homeDestination = JSON.parse(root.dataset.home || "{}");
+    const labels = JSON.parse(root.dataset.labels || "{}");
+
+    const segments = Array.from(root.querySelectorAll<HTMLElement>("[data-wheel-index]"));
+    const hub = root.querySelector<HTMLElement>(".wheel__hub");
+    const eyebrow = root.querySelector<HTMLElement>(".wheel__eyebrow");
+    const status = root.querySelector<HTMLElement>(".wheel__status");
+    const country = root.querySelector<HTMLElement>(".wheel__country");
+    const tagline = root.querySelector<HTMLElement>(".wheel__tagline");
+    const copy = root.querySelector<HTMLElement>(".wheel__copy");
+    const explore = root.querySelector<HTMLElement>(".wheel__explore");
+    const announce = root.querySelector<HTMLElement>("#destination-wheel-announce");
+
+    let selectedIndex = 0;
+    let isHomeSelected = false;
+
+    function setSegmentSelected(index: number, home: boolean): void {
+      isHomeSelected = home;
+      selectedIndex = home ? -1 : index;
+
+      segments.forEach((seg, i) => {
+        const selected = !home && i === index;
+        seg.classList.toggle("is-selected", selected);
+        seg.setAttribute("aria-checked", String(selected));
+        seg.tabIndex = selected ? 0 : -1;
+      });
+
+      if (hub) {
+        hub.classList.toggle("is-selected", home);
+        hub.setAttribute("aria-checked", String(home));
+      }
+
+      updatePanel();
+    }
+
+    function updatePanel(): void {
+      const dest = isHomeSelected ? homeDestination : destinations[selectedIndex] ?? destinations[0];
+      if (!dest) return;
+
+      const n = isHomeSelected ? 0 : selectedIndex + 1;
+      if (eyebrow) {
+        eyebrow.textContent = isHomeSelected
+          ? labels.portalHome
+          : `${n.toString().padStart(2, "0")} / ${labels.portalDestination}`;
+      }
+      if (status) {
+        status.textContent = dest.available ? labels.statusAvailable : labels.statusComing;
+        status.classList.toggle("is-coming-soon", !dest.available);
+      }
+      if (country) country.textContent = dest.name;
+      if (tagline) tagline.textContent = dest.tagline;
+      if (copy) copy.textContent = dest.copy;
+
+      if (explore) {
+        const isButton = explore as HTMLButtonElement;
+        isButton.disabled = !dest.available;
+        const span = explore.querySelector("span");
+        if (span) {
+          if (isHomeSelected) {
+            span.textContent = labels.exploreHome;
+          } else if (dest.available) {
+            span.textContent = `${labels.exploreAvailable} ${dest.name}`;
+          } else {
+            span.textContent = labels.exploreComing;
+          }
+        }
+      }
+
+      if (announce) {
+        announce.textContent = dest.available
+          ? `${dest.name}: ${labels.announceAvailable}`
+          : `${dest.name}, ${labels.announceComing}`;
+      }
+    }
+
+    function navigateTo(route: string): void {
+      window.location.assign(route);
+    }
+
+    function focusSegment(index: number): void {
+      const seg = segments[index];
+      if (seg && typeof seg.focus === "function") seg.focus();
+    }
+
+    function focusHome(): void {
+      if (hub && typeof hub.focus === "function") hub.focus();
+    }
+
+    segments.forEach((seg, index) => {
+      const dest = destinations[index];
+      seg.addEventListener("pointerenter", () => setSegmentSelected(index, false));
+      seg.addEventListener("focusin", () => setSegmentSelected(index, false));
+      seg.addEventListener("click", () => {
+        navigateTo(dest.route);
+      });
+      seg.addEventListener("keydown", (event: KeyboardEvent) => {
+        const count = segments.length;
+        if (!count) return;
+        let next: number | null = null;
+        switch (event.key) {
+          case "ArrowRight":
+          case "ArrowDown":
+            next = index + 1;
+            break;
+          case "ArrowLeft":
+          case "ArrowUp":
+            next = index - 1;
+            break;
+          case "Home":
+          case "h":
+          case "H":
+            event.preventDefault();
+            setSegmentSelected(0, true);
+            focusHome();
+            return;
+          case "End":
+            next = count - 1;
+            break;
+          case "Enter":
+          case " ":
+            event.preventDefault();
+            navigateTo(dest.route);
+            return;
+          default:
+            return;
+        }
+        if (next !== null) {
+          event.preventDefault();
+          setSegmentSelected(((next % count) + count) % count, false);
+          focusSegment(((next % count) + count) % count);
+        }
+      });
+    });
+
+    if (hub) {
+      hub.addEventListener("pointerenter", () => setSegmentSelected(0, true));
+      hub.addEventListener("focusin", () => setSegmentSelected(0, true));
+      hub.addEventListener("click", () => navigateTo(homeDestination.route ?? "/"));
+      hub.addEventListener("keydown", (event: KeyboardEvent) => {
+        if (event.key === "Enter" || event.key === " ") {
+          event.preventDefault();
+          navigateTo(homeDestination.route ?? "/");
+        } else if (event.key === "ArrowDown" || event.key === "ArrowRight") {
+          event.preventDefault();
+          setSegmentSelected(0, false);
+          focusSegment(0);
+        }
+      });
+    }
+
+    if (explore) {
+      explore.addEventListener("click", () => {
+        const dest = isHomeSelected ? homeDestination : destinations[selectedIndex] ?? destinations[0];
+        navigateTo(dest.route);
+      });
+    }
+
+    const initialId = root.dataset.active || destinations[0]?.id || "home";
+    const initialIndex = destinations.findIndex((d: { id: string }) => d.id === initialId);
+    if (initialId === "home") {
+      setSegmentSelected(0, true);
+    } else {
+      setSegmentSelected(initialIndex >= 0 ? initialIndex : 0, false);
+    }
+  })();
+</script>

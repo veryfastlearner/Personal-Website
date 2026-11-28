@@ -1,0 +1,41 @@
+---
+import type { CollectionEntry } from "astro:content";
+import ArrowCard from "@components/ArrowCard.astro";
+import Link from "@components/Link.astro";
+import { t, type Locale } from "@i18n";
+
+interface Props {
+  posts: CollectionEntry<"blog">[];
+  locale: Locale;
+  seeAllHref: string;
+  animateIndex?: number;
+}
+
+const { posts, locale, seeAllHref, animateIndex = 2 } = Astro.props;
+---
+
+<section class="animate space-y-6" style={`--animate-index: ${animateIndex}`}>
+  <div class="flex flex-wrap gap-y-2 items-center justify-between">
+    <h2 class="font-semibold text-black dark:text-white">
+      {t(locale, "section.latestPosts")}
+    </h2>
+    {posts.length > 0 && (
+      <Link href={seeAllHref}>
+        {t(locale, "seeAll.posts")}
+      </Link>
+    )}
+  </div>
+  {posts.length > 0 ? (
+    <ul class="flex flex-col gap-4">
+      {posts.map((post) => (
+        <li>
+          <ArrowCard entry={post} locale={locale} />
+        </li>
+      ))}
+    </ul>
+  ) : (
+    <p class="text-black/60 dark:text-white/60">
+      {t(locale, "section.noPosts")}
+    </p>
+  )}
+</section>

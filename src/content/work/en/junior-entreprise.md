@@ -5,6 +5,7 @@ dateStart: "09/01/2025"
 dateEnd: "Current"
 lang: en
 featured: false
+interests: ["dev"]
 ---
 
 - Designed and developed a web application for booking motorcycle circuit trips.

@@ -73,6 +73,58 @@ const en = {
   "meta.projects.title": "Projects",
   "meta.projects.description":
     "A collection of my projects, with links to repositories and demos.",
+
+  "interest.home.name": "Home",
+  "interest.home.tagline": "Your starting point across all interests.",
+  "interest.home.copy":
+    "Return to the global homepage to explore all of my work, writing, and experience in one place.",
+  "interest.cybersecurity.name": "Cybersecurity",
+  "interest.cybersecurity.tagline": "Offensive security, web & network pentesting.",
+  "interest.cybersecurity.copy":
+    "Web and network penetration testing, CTF writeups, vulnerability analysis, and OWASP methodologies.",
+  "interest.dev.name": "Development",
+  "interest.dev.tagline": "Software engineering and craft.",
+  "interest.dev.copy":
+    "Software engineering, full-stack development, web tooling, and automation.",
+  "interest.ai.name": "Artificial Intelligence",
+  "interest.ai.tagline": "Machine learning and intelligent systems.",
+  "interest.ai.copy":
+    "AI and machine learning concepts, agentic workflows, LLM providers, and multi-agent systems.",
+  "interest.data.name": "Data",
+  "interest.data.tagline": "Data engineering and analytics.",
+  "interest.data.copy":
+    "Data engineering, analytics pipelines, visualization, and data architecture.",
+  "interest.physics.name": "Physics",
+  "interest.physics.tagline": "The fundamental laws of nature.",
+  "interest.physics.copy":
+    "Classical mechanics, quantum physics, thermodynamics, and the laws of nature.",
+  "section.skills": "Skills & tools",
+  "section.noPosts": "No articles in this area yet.",
+  "section.noProjects": "No projects in this area yet.",
+  "section.noWork": "No experience in this area yet.",
+  "section.noSkills": "No skills listed in this area yet.",
+  "filter.label": "Filtered by interest:",
+  "filter.clear": "Show all",
+
+  "wheel.title": "Choose an interest",
+  "wheel.launcher.label": "Interests",
+  "wheel.launcher.close": "Close interest wheel",
+  "wheel.overlay.eyebrow": "Interest compass",
+  "wheel.overlay.title": "Choose your interest",
+  "wheel.aria.home": "Home, return to homepage",
+  "wheel.aria.title": "Interest wheel",
+  "wheel.hub.home": "Home",
+  "wheel.portal.home": "00 / Global portfolio",
+  "wheel.portal.destination": "Interest",
+  "wheel.status.available": "Available",
+  "wheel.status.coming": "Coming soon",
+  "wheel.explore.home": "Return to Home",
+  "wheel.explore.available": "Explore",
+  "wheel.explore.coming": "Coming soon",
+  "wheel.hint":
+    "Select a sector or the center dial to preview, then click to open.",
+  "wheel.announce.available": "Portal available.",
+  "wheel.announce.coming": "coming soon.",
 };
 
 const fr: Record<keyof typeof en, string> = {
@@ -125,6 +177,58 @@ const fr: Record<keyof typeof en, string> = {
   "meta.projects.title": "Projets",
   "meta.projects.description":
     "Une collection de mes projets, avec liens vers les dépôts et démos.",
+
+  "interest.home.name": "Accueil",
+  "interest.home.tagline": "Votre point de départ entre tous les intérêts.",
+  "interest.home.copy":
+    "Retournez à la page d'accueil pour découvrir l'ensemble de mes projets, articles et expériences au même endroit.",
+  "interest.cybersecurity.name": "Cybersécurité",
+  "interest.cybersecurity.tagline": "Sécurité offensive, pentest Web et réseau.",
+  "interest.cybersecurity.copy":
+    "Tests d'intrusion Web et réseau, write-ups CTF, analyse de vulnérabilités et méthodologies OWASP.",
+  "interest.dev.name": "Développement",
+  "interest.dev.tagline": "Génie logiciel et savoir-faire.",
+  "interest.dev.copy":
+    "Génie logiciel, développement full stack, outillage Web et automatisation.",
+  "interest.ai.name": "Intelligence artificielle",
+  "interest.ai.tagline": "Apprentissage automatique et systèmes intelligents.",
+  "interest.ai.copy":
+    "Concepts d'IA et d'apprentissage automatique, flux agentiques, fournisseurs de LLM et systèmes multi-agents.",
+  "interest.data.name": "Données",
+  "interest.data.tagline": "Ingénierie des données et analytique.",
+  "interest.data.copy":
+    "Ingénierie des données, pipelines analytiques, visualisation et architecture des données.",
+  "interest.physics.name": "Physique",
+  "interest.physics.tagline": "Les lois fondamentales de la nature.",
+  "interest.physics.copy":
+    "Mécanique classique, physique quantique, thermodynamique et lois de la nature.",
+  "section.skills": "Compétences et outils",
+  "section.noPosts": "Aucun article dans ce domaine pour le moment.",
+  "section.noProjects": "Aucun projet dans ce domaine pour le moment.",
+  "section.noWork": "Aucune expérience dans ce domaine pour le moment.",
+  "section.noSkills": "Aucune compétence listée dans ce domaine.",
+  "filter.label": "Filtré par intérêt :",
+  "filter.clear": "Tout afficher",
+
+  "wheel.title": "Choisir un intérêt",
+  "wheel.launcher.label": "Intérêts",
+  "wheel.launcher.close": "Fermer la roue des intérêts",
+  "wheel.overlay.eyebrow": "Boussole des intérêts",
+  "wheel.overlay.title": "Choisissez votre intérêt",
+  "wheel.aria.home": "Accueil, retour à la page d'accueil",
+  "wheel.aria.title": "Roue des intérêts",
+  "wheel.hub.home": "Accueil",
+  "wheel.portal.home": "00 / Portail global",
+  "wheel.portal.destination": "Intérêt",
+  "wheel.status.available": "Disponible",
+  "wheel.status.coming": "Bientôt disponible",
+  "wheel.explore.home": "Retour à l'accueil",
+  "wheel.explore.available": "Explorer",
+  "wheel.explore.coming": "Bientôt disponible",
+  "wheel.hint":
+    "Sélectionnez un secteur ou le cadran central pour prévisualiser, puis cliquez pour ouvrir.",
+  "wheel.announce.available": "Portail disponible.",
+  "wheel.announce.coming": "bientôt disponible.",
 };
 
 const dictionaries = { en, fr } as const;

@@ -1,0 +1,59 @@
+---
+import type { CollectionEntry } from "astro:content";
+import Link from "@components/Link.astro";
+import { dateRange } from "@lib/utils";
+import { t, type Locale } from "@i18n";
+
+interface Props {
+  work: CollectionEntry<"work">[];
+  locale: Locale;
+  seeAllHref: string;
+  animateIndex?: number;
+}
+
+const { work, locale, seeAllHref, animateIndex = 3 } = Astro.props;
+
+const rendered = await Promise.all(
+  work.map(async (item) => ({
+    ...item,
+    Content: (await item.render()).Content,
+  })),
+);
+---
+
+<section class="animate space-y-6" style={`--animate-index: ${animateIndex}`}>
+  <div class="flex flex-wrap gap-y-2 items-center justify-between">
+    <h2 class="font-semibold text-black dark:text-white">
+      {t(locale, "section.workExperience")}
+    </h2>
+    {work.length > 0 && (
+      <Link href={seeAllHref}>
+        {t(locale, "seeAll.work")}
+      </Link>
+    )}
+  </div>
+  {rendered.length > 0 ? (
+    <ul class="flex flex-col space-y-4">
+      {rendered.map((entry) => (
+        <li>
+          <div class="text-sm opacity-75">
+            {dateRange(entry.data.dateStart, entry.data.dateEnd, locale)}
+          </div>
+          <div class="font-semibold text-black dark:text-white">
+            {entry.data.company}
+          </div>
+          <div class="text-sm opacity-75">
+            {entry.data.role}
+          </div>
+          <article>
+            <entry.Content />
+          </article>
+        </li>
+      ))}
+    </ul>
+  ) : (
+    <p class="text-black/60 dark:text-white/60">
+      {t(locale, "section.noWork")}
+    </p>
+  )}
+</section>

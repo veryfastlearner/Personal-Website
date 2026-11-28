@@ -4,18 +4,29 @@ import Header from "@components/Header.astro";
 import Footer from "@components/Footer.astro";
 import { SITE } from "@consts";
 import type { Locale } from "@i18n";
+import type { InterestId } from "@lib/wheel";
 
 type Props = {
   title: string;
   description: string;
   locale?: Locale;
+  interest?: InterestId;
   image?: string;
   type?: "website" | "article";
   publishedTime?: Date;
   jsonLd?: object[];
 };
 
-const { title, description, locale = "en", image, type, publishedTime, jsonLd } = Astro.props;
+const {
+  title,
+  description,
+  locale = "en",
+  interest,
+  image,
+  type,
+  publishedTime,
+  jsonLd,
+} = Astro.props;
 ---
 
 <!doctype html>
@@ -24,7 +35,7 @@ const { title, description, locale = "en", image, type, publishedTime, jsonLd } 
     <Head title={`${title} | ${SITE.NAME}`} description={description} image={image} locale={locale} type={type} publishedTime={publishedTime} jsonLd={jsonLd} />
   </head>
   <body>
-    <Header locale={locale} />
+    <Header locale={locale} interest={interest} />
     <main>
       <slot />
     </main>

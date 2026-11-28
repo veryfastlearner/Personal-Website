@@ -1,0 +1,59 @@
+---
+import { t, type Locale } from "@i18n";
+import { getWheelDestinations } from "@lib/wheel";
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const names = Object.fromEntries(
+  getWheelDestinations(locale).map((destination) => [destination.id, destination.name]),
+);
+---
+
+<div
+  id="interest-filter-banner"
+  class="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-black/15 dark:border-white/20 px-4 py-3 text-sm"
+  style="display: none"
+  data-names={JSON.stringify(names)}
+>
+  <span class="text-black/60 dark:text-white/60">
+    {t(locale, "filter.label")} <strong id="interest-filter-name"></strong>
+  </span>
+  <a id="interest-filter-clear" href="#" class="underline">{t(locale, "filter.clear")}</a>
+</div>
+
+<script>
+  (function filterByInterest() {
+    const banner = document.getElementById("interest-filter-banner");
+    const interest = new URLSearchParams(window.location.search).get("interest");
+    if (
+      !banner ||
+      !interest ||
+      !["cybersecurity", "dev", "ai", "data", "physics"].includes(interest)
+    ) {
+      return;
+    }
+
+    const names = JSON.parse(banner.dataset.names || "{}");
+    const name = document.getElementById("interest-filter-name");
+    const clear = document.getElementById("interest-filter-clear") as HTMLAnchorElement | null;
+
+    banner.style.display = "flex";
+    if (name) name.textContent = names[interest] ?? interest;
+    if (clear) clear.href = window.location.pathname;
+
+    document.querySelectorAll<HTMLElement>("[data-interest-filterable]").forEach((item) => {
+      const interests = (item.dataset.interests || "").split(",").filter(Boolean);
+      item.style.display = interests.includes(interest) ? "" : "none";
+    });
+
+    document.querySelectorAll<HTMLElement>("[data-filter-group]").forEach((group) => {
+      const visible = Array.from(
+        group.querySelectorAll<HTMLElement>("[data-interest-filterable]"),
+      ).some((item) => item.style.display !== "none");
+      group.style.display = visible ? "" : "none";
+    });
+  })();
+</script>

@@ -3,6 +3,7 @@ import { type CollectionEntry, getCollection } from "astro:content";
 import PageLayout from "@layouts/PageLayout.astro";
 import Container from "@components/Container.astro";
 import ArrowCard from "@components/ArrowCard.astro";
+import InterestFilter from "@components/InterestFilter.astro";
 import { t, type Locale } from "@i18n";
 
 type Props = {
@@ -37,9 +38,10 @@ const years = Object.keys(posts).sort((a, b) => parseInt(b) - parseInt(a));
       <h1 class="animate font-semibold text-black dark:text-white">
         {t(locale, "page.blog")}
       </h1>
+      <InterestFilter locale={locale} />
       <div class="space-y-4">
         {years.map((year, i) => (
-          <section class="animate space-y-4" style={`--animate-index: ${i + 1}`}>
+          <section class="animate space-y-4" data-filter-group style={`--animate-index: ${i + 1}`}>
             <div class="font-semibold text-black dark:text-white">
               {year}
             </div>
@@ -47,7 +49,7 @@ const years = Object.keys(posts).sort((a, b) => parseInt(b) - parseInt(a));
               <ul class="flex flex-col gap-4">
                 {
                   posts[year].map((post) => (
-                    <li>
+                    <li data-interest-filterable data-interests={post.data.interests.join(",")}>
                       <ArrowCard entry={post} locale={locale}/>
                     </li>
                   ))
