@@ -98,11 +98,9 @@ const en = {
   "interest.physics.tagline": "The fundamental laws of nature.",
   "interest.physics.copy":
     "Classical mechanics, quantum physics, thermodynamics, and the laws of nature.",
-  "section.skills": "Skills & tools",
   "section.noPosts": "No articles in this area yet.",
   "section.noProjects": "No projects in this area yet.",
   "section.noWork": "No experience in this area yet.",
-  "section.noSkills": "No skills listed in this area yet.",
   "filter.label": "Filtered by interest:",
   "filter.clear": "Show all",
 
@@ -202,11 +200,9 @@ const fr: Record<keyof typeof en, string> = {
   "interest.physics.tagline": "Les lois fondamentales de la nature.",
   "interest.physics.copy":
     "Mécanique classique, physique quantique, thermodynamique et lois de la nature.",
-  "section.skills": "Compétences et outils",
   "section.noPosts": "Aucun article dans ce domaine pour le moment.",
   "section.noProjects": "Aucun projet dans ce domaine pour le moment.",
   "section.noWork": "Aucune expérience dans ce domaine pour le moment.",
-  "section.noSkills": "Aucune compétence listée dans ce domaine.",
   "filter.label": "Filtré par intérêt :",
   "filter.clear": "Tout afficher",
 

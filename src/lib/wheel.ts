@@ -30,7 +30,6 @@ export interface InterestConfig {
   readonly nameKey: TranslationKey;
   readonly taglineKey: TranslationKey;
   readonly copyKey: TranslationKey;
-  readonly skills: Readonly<Record<Locale, readonly string[]>>;
 }
 
 export interface WheelDestination {
@@ -60,34 +59,17 @@ const HOME_INTEREST: InterestConfig = {
   nameKey: "interest.home.name",
   taglineKey: "interest.home.tagline",
   copyKey: "interest.home.copy",
-  skills: { en: [], fr: [] },
 };
 
 const INTERESTS: readonly InterestConfig[] = [
   {
     id: "cybersecurity",
-    route: "/cybersecurity",
+    route: "/",
     color: "#c0392b",
     available: true,
     nameKey: "interest.cybersecurity.name",
     taglineKey: "interest.cybersecurity.tagline",
     copyKey: "interest.cybersecurity.copy",
-    skills: {
-      en: [
-        "Web & network penetration testing",
-        "OWASP Top 10",
-        "CTF challenges & writeups",
-        "SIEM, SOAR & Splunk SPL",
-        "Threat intelligence & hunting",
-      ],
-      fr: [
-        "Tests d'intrusion Web et réseau",
-        "OWASP Top 10",
-        "Défis et write-ups CTF",
-        "SIEM, SOAR et Splunk SPL",
-        "Renseignement et chasse aux menaces",
-      ],
-    },
   },
   {
     id: "dev",
@@ -97,20 +79,6 @@ const INTERESTS: readonly InterestConfig[] = [
     nameKey: "interest.dev.name",
     taglineKey: "interest.dev.tagline",
     copyKey: "interest.dev.copy",
-    skills: {
-      en: [
-        "Full-stack development",
-        "TypeScript",
-        "Astro & Tailwind CSS",
-        "Web tooling & automation",
-      ],
-      fr: [
-        "Développement full stack",
-        "TypeScript",
-        "Astro et Tailwind CSS",
-        "Outillage Web et automatisation",
-      ],
-    },
   },
   {
     id: "ai",
@@ -120,22 +88,6 @@ const INTERESTS: readonly InterestConfig[] = [
     nameKey: "interest.ai.name",
     taglineKey: "interest.ai.tagline",
     copyKey: "interest.ai.copy",
-    skills: {
-      en: [
-        "Agentic workflows",
-        "MCP & A2A protocols",
-        "LangChain, AutoGen & CrewAI",
-        "LLM providers & models",
-        "Multi-agent systems",
-      ],
-      fr: [
-        "Flux de travail agentiques",
-        "Protocoles MCP et A2A",
-        "LangChain, AutoGen et CrewAI",
-        "Fournisseurs et modèles LLM",
-        "Systèmes multi-agents",
-      ],
-    },
   },
   {
     id: "data",
@@ -145,7 +97,6 @@ const INTERESTS: readonly InterestConfig[] = [
     nameKey: "interest.data.name",
     taglineKey: "interest.data.tagline",
     copyKey: "interest.data.copy",
-    skills: { en: [], fr: [] },
   },
   {
     id: "physics",
@@ -155,9 +106,17 @@ const INTERESTS: readonly InterestConfig[] = [
     nameKey: "interest.physics.name",
     taglineKey: "interest.physics.tagline",
     copyKey: "interest.physics.copy",
-    skills: { en: [], fr: [] },
   },
 ];
+
+const INTEREST_ABBREV: Readonly<Record<InterestId, string>> = {
+  home: "Home",
+  cybersecurity: "Cyber",
+  dev: "Dev",
+  ai: "AI",
+  data: "Data",
+  physics: "Phys",
+};
 
 export function isInterestId(value: string | null | undefined): value is InterestId {
   return Boolean(value && (INTEREST_IDS as readonly string[]).includes(value));
@@ -191,28 +150,12 @@ export function getWheelDestination(id: InterestId, locale: Locale): WheelDestin
   };
 }
 
-const INTEREST_ABBREV: Readonly<Record<InterestId, string>> = {
-  home: "Home",
-  cybersecurity: "Cyber",
-  dev: "Dev",
-  ai: "AI",
-  data: "Data",
-  physics: "Phys",
-};
-
 export function getWheelDestinations(locale: Locale): readonly WheelDestination[] {
   return INTERESTS.map((interest) => getWheelDestination(interest.id, locale));
 }
 
 export function getHomeWheelDestination(locale: Locale): WheelDestination {
   return getWheelDestination("home", locale);
-}
-
-export function getInterestSkills(
-  id: ContentInterestId,
-  locale: Locale,
-): readonly string[] {
-  return getInterestConfig(id).skills[locale];
 }
 
 export const HOME_DESTINATION: WheelDestination = getWheelDestination("home", "en");

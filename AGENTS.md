@@ -1,16 +1,22 @@
 # astro-nano
 
-Astro 5 personal portfolio/blog (Ben Mim Ahmed). Bilingual en/fr, Tailwind, TypeScript strict.
+Astro 5 personal portfolio/blog for Ben Mim Ahmed. Bilingual en/fr, Tailwind, TypeScript strict.
+
+The interest portals are different views of **one portfolio for one person**. They are not separate websites, separate identities, or independent designs. Every portal uses the same header, footer, layout, sections, components, typography, colors, animations, responsive behavior, dark/light mode, and localization. Only the content changes.
 
 ## Commands
 
 - `pnpm install` — lockfile is `pnpm-lock.yaml`
 - `pnpm run dev` — dev server (localhost:4321)
 - `pnpm run build` — runs `astro check && astro build` (typecheck first; build outputs to `dist/`)
+- `pnpm exec astro build` — build without the pre-existing Angular `astro check` errors (see below)
 - `pnpm run lint` — `eslint .` (double quotes, semicolons required)
+- `pnpm exec eslint src` — lint only the Astro app source
 - `pnpm run preview`
 
 PowerShell gotcha: `&&`/`||` are not valid separators. Use `;` or run commands separately.
+
+Do not commit or push unless explicitly asked.
 
 ## Path aliases
 
@@ -20,21 +26,29 @@ PowerShell gotcha: `&&`/`||` are not valid separators. Use `;` or run commands s
 
 Locales: `en` (default), `fr`. `prefixDefaultLocale: false` → home is `/`, French is `/fr/...`. Use `t(locale, key)` from `@i18n`; add keys to both `en` and `fr` dictionaries in `src/i18n.ts`.
 
-## Blog posts
+Never hardcode English strings in French pages, including wheel panel text or aria labels. Use `t()` or the localized getters in `@lib/wheel`.
 
-Content collection `blog` in `src/content/blog/<slug>/index.md`. Frontmatter: `title`, `description`, `date`, `lang` (default `en`), `draft?`. AI posts live under `src/content/blog/ai/<slug>/index.md`. Slug becomes route `/blog/<slug>`.
+## Interest portals
 
-## Destination wheel
+- Typed config: `src/lib/wheel.ts` (`InterestId`, `CONTENT_INTEREST_IDS`, `getWheelDestination(s)`, `getHomeWheelDestination`, `getInterestRoute`).
+- Interests: `cybersecurity`, `dev`, `ai`, `data`, `physics`. `cybersecurity` is the default portfolio at `/` — there is no separate `/cybersecurity` page. The Home hub and the Cyber wheel segment both route to `/` (or `/fr/`).
+- Routes: `/`, `/fr/`, and `/<interest>` / `/fr/<interest>` for the other four interests. Use only these slugs; do not invent routes or reuse old country routes. The wheel derives routes from config and localizes them with `localizePath`.
+- Portal pages: `src/pages/<interest>.astro` and `src/pages/fr/<interest>.astro` (dev, ai, data, physics), each rendering `<PortalPage locale={...} destination={...} />`.
+- `src/components/PortalPage.astro` mirrors `Home.astro` exactly: heading, interest-specific description, latest posts, work experience, recent projects, contact. It shares `src/components/sections/` (`PostsSection`, `WorkSection`, `ProjectsSection`, `ContactSection`) with `Home.astro` so no layout is duplicated. Do not add sections that Home does not have (no skills/tools block). Empty interests show localized empty states; never invent content to fill a section.
+- Wheel: `DestinationWheel.astro` + `DestinationWheelNav.astro`, launched from `Header.astro`. The active interest flows `PageLayout` → `Header` → `DestinationWheelNav` → `DestinationWheel`. Wheel labels, copy, and routes are localized; do not redesign the wheel's visuals.
+- Dark theme is the `html.dark` class (toggled in `src/components/Head.astro` via `toggleTheme`); wheel CSS respects `html.dark`.
 
-- Data: `src/lib/wheel.ts` (`DESTINATION_WHEEL_DESTINATIONS`, `HOME_DESTINATION`)
-- Wheel: `src/components/DestinationWheel.astro` + `DestinationWheelNav.astro`
-- Launcher wired into `src/components/Header.astro`
-- Portal pages: `src/pages/<dest>.astro` + `src/pages/fr/<dest>.astro`, rendered via `src/components/PortalPage.astro`
-- Dark theme is `html.dark` class (toggled in `src/components/Head.astro` via `toggleTheme`); wheel CSS must respect `html.dark`.
+## Blog posts, projects, work, and filtering
+
+Content collections: `blog`, `projects`, `work` in `src/content/`. Frontmatter includes `lang` (default `en`), `draft?`, and `interests: ContentInterestId[]` (default `["cybersecurity"]`). Blog posts live in `src/content/blog/<slug>/index.md`; AI posts live under `src/content/blog/ai/<slug>/index.md`; the slug becomes the route `/blog/<slug>`.
+
+Filter every portal's posts, projects, and work by the active interest: `entry.data.interests.includes(interestId)`. Do not copy content into another interest just to fill a section. Current non-default assignments: `src/content/blog/ai/recap-workshop/index.md` → `["ai"]`; `src/content/work/en|fr/junior-entreprise.md` → `["dev"]`.
+
+Archive indexes (`/blog`, `/projects`, `/work`) accept `?interest=<id>`; `src/components/InterestFilter.astro` filters the rendered cards client-side. Portal "See all" links and header nav links preserve that query parameter. Query parameters are not new routes. Article/project cards must strip the `fr/` slug prefix (`ArrowCard.astro` does this).
 
 ## Pre-existing issues (do not fix unless asked)
 
-The `destination-wheel/` folder contains raw Angular source (not part of the Astro build). `astro check` reports type errors there (`@angular/core` missing, spec files) — these are pre-existing and do not block `astro build`.
+The `destination-wheel/` folder contains raw Angular source (not part of the Astro build). `astro check` reports type errors there (`@angular/core` missing, spec files); `eslint .` reports style errors there too. These are pre-existing and do not block `astro build`. Use `pnpm exec astro build` and `pnpm exec eslint src` to validate only the Astro app.
 
 ## MCP servers (opencode.json)
 

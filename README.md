@@ -11,6 +11,7 @@ https://veryfastlearner.github.io/Personal-Website/
 ## 📋 Features
 
 - ✅ Bilingual (English / French) with i18n
+- ✅ Interest portals (cybersecurity, development, AI, data, physics) linked by a navigation wheel
 - ✅ Blog with Markdown support
 - ✅ Projects showcase
 - ✅ Work experience timeline
@@ -32,7 +33,8 @@ https://veryfastlearner.github.io/Personal-Website/
 ```
 src/
 ├── components/        # Reusable UI components
-│   ├── pages/         # Page-level components (Home, BlogIndex, etc.)
+│   ├── pages/         # Page-level components (Home, PortalPage, BlogIndex, etc.)
+│   ├── sections/      # Shared portfolio sections used by every portal
 │   └── ...
 ├── content/           # Content collections (blog, projects, work)
 │   ├── blog/          # Blog posts (en, fr)
@@ -102,7 +104,11 @@ Content is managed through Astro Content Collections:
 - **Projects** — `src/content/projects/` (English and French)
 - **Work** — `src/content/work/` (English and French)
 
-Each entry uses frontmatter for metadata (title, date, language, draft status, featured flag, etc.) and Markdown/MDX for the body.
+Each entry uses frontmatter for metadata (title, date, language, draft status, featured flag, `interests`, etc.) and Markdown/MDX for the body.
+
+## 🧭 Interest portals
+
+`/` is the default cybersecurity portfolio — there is no separate `/cybersecurity` page, and both the Home hub and the Cyber wheel segment lead there. `/dev`, `/ai`, `/data`, and `/physics` (with `/fr/...` equivalents) mirror that same structure with their own descriptions, posts, projects, and experience. Every portal renders the same sections and components. Content is assigned to interests with the `interests` frontmatter field, and archive pages accept `?interest=<id>` to keep the selected interest while browsing.
 
 ## 🌍 Internationalization
 
