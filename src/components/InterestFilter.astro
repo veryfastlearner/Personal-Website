@@ -26,6 +26,7 @@ const names = Object.fromEntries(
 
 <script>
   (function filterByInterest() {
+    function applyFilter() {
     const banner = document.getElementById("interest-filter-banner");
     const interest = new URLSearchParams(window.location.search).get("interest");
     if (
@@ -55,5 +56,9 @@ const names = Object.fromEntries(
       ).some((item) => item.style.display !== "none");
       group.style.display = visible ? "" : "none";
     });
+    }
+
+    applyFilter();
+    document.addEventListener("astro:page-load", applyFilter);
   })();
 </script>

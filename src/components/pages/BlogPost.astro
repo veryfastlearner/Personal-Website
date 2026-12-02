@@ -70,6 +70,7 @@ const breadcrumb = {
   jsonLd={[blogPosting, breadcrumb]}
 >
   <Container>
+    <div class="reading-progress" aria-hidden="true"></div>
     <div class="animate">
       <BackToPrev href={`${base}/blog`}>
         {t(locale, "backToBlog")}
@@ -108,10 +109,10 @@ const breadcrumb = {
         {newer ? (
           <a
             href={postHref(newer)}
-            class="group flex flex-col gap-1 rounded-lg border border-black/15 px-4 py-3 transition-colors duration-300 ease-in-out hover:bg-black/5 hover:text-black dark:border-white/20 dark:hover:bg-white/5 dark:hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black/20 dark:focus-visible:ring-white/30"
+            class="nav-card group flex flex-col gap-1 rounded-lg px-4 py-3 focus-visible:outline-none"
           >
             <span class="inline-flex items-center gap-1 text-xs font-medium uppercase tracking-wide opacity-75">
-              <ArrowLeft size={14} stroke-width={2} aria-hidden="true" class="transition-transform duration-300 ease-in-out group-hover:-translate-x-0.5" />
+              <ArrowLeft size={14} stroke-width={2} aria-hidden="true" class="transition-transform duration-200 ease-in-out group-hover:-translate-x-0.5" />
               {t(locale, "post.newer")}
             </span>
             <span class="font-semibold">{newer.data.title}</span>
@@ -122,11 +123,11 @@ const breadcrumb = {
         {older ? (
           <a
             href={postHref(older)}
-            class="group flex flex-col gap-1 rounded-lg border border-black/15 px-4 py-3 transition-colors duration-300 ease-in-out hover:bg-black/5 hover:text-black dark:border-white/20 dark:hover:bg-white/5 dark:hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black/20 dark:focus-visible:ring-white/30 sm:items-end sm:text-right"
+            class="nav-card group flex flex-col gap-1 rounded-lg px-4 py-3 focus-visible:outline-none sm:items-end sm:text-right"
           >
             <span class="inline-flex items-center gap-1 text-xs font-medium uppercase tracking-wide opacity-75">
               {t(locale, "post.older")}
-              <ArrowRight size={14} stroke-width={2} aria-hidden="true" class="transition-transform duration-300 ease-in-out group-hover:translate-x-0.5" />
+              <ArrowRight size={14} stroke-width={2} aria-hidden="true" class="transition-transform duration-200 ease-in-out group-hover:translate-x-0.5" />
             </span>
             <span class="font-semibold">{older.data.title}</span>
           </a>
@@ -165,13 +166,13 @@ const breadcrumb = {
       button.addEventListener("click", async () => {
         try {
           await navigator.clipboard.writeText(code.innerText);
-          button.innerHTML = checkIcon;
+          button.innerHTML = `${checkIcon}<span class="sr-only">${copiedLabel}</span>`;
           button.classList.add("is-copied");
           button.setAttribute("aria-label", copiedLabel);
           button.title = copiedLabel;
 
           window.setTimeout(() => {
-            button.innerHTML = copyIcon;
+            button.innerHTML = `${copyIcon}<span class="sr-only"></span>`;
             button.classList.remove("is-copied");
             button.setAttribute("aria-label", copyLabel);
             button.title = copyLabel;

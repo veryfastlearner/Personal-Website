@@ -12,7 +12,7 @@ The interest portals are different views of **one portfolio for one person**. Th
 - `pnpm exec astro build` — build without the pre-existing Angular `astro check` errors (see below)
 - `pnpm run lint` — `eslint .` (double quotes, semicolons required)
 - `pnpm exec eslint src` — lint only the Astro app source
-- `pnpm run preview`
+- `pnpm run preview` — serves the last `dist/` build; rebuild before trusting it. Verify live UI changes on `pnpm run dev` instead.
 
 PowerShell gotcha: `&&`/`||` are not valid separators. Use `;` or run commands separately.
 
@@ -38,6 +38,11 @@ Never hardcode English strings in French pages, including wheel panel text or ar
 - Wheel: `DestinationWheel.astro` + `DestinationWheelNav.astro`, launched from `Header.astro`. The active interest flows `PageLayout` → `Header` → `DestinationWheelNav` → `DestinationWheel`. Wheel labels, copy, and routes are localized; do not redesign the wheel's visuals.
 - Dark theme is the `html.dark` class (toggled in `src/components/Head.astro` via `toggleTheme`); wheel CSS respects `html.dark`.
 
+## Typography and navigation state (recent fixes)
+
+- UI font is Inter, article prose is Lora (`@fontsource` imports in `Head.astro`, `prose-p:font-serif` in `global.css`). Keep the committed heading classes (`font-semibold`, `text-2xl font-semibold` on post/project titles). Do not reintroduce `.page-title` / `.post-title` / `.hero-title` or fluid `clamp()` sizes — that typography change was deliberately reverted to the latest commit.
+- Astro's `ClientRouter` replaces every `<html>` attribute on client-side navigation, wiping `html.dark` (and `scrolled`). `Head.astro` must call `preloadTheme()` again in its `astro:after-swap` handler; its `is:inline` script is not re-executed after the first load, so state restored only at initial load will be lost on the next navigation.
+
 ## Blog posts, projects, work, and filtering
 
 Content collections: `blog`, `projects`, `work` in `src/content/`. Frontmatter includes `lang` (default `en`), `draft?`, and `interests: ContentInterestId[]` (default `["cybersecurity"]`). Blog posts live in `src/content/blog/<slug>/index.md`; AI posts live under `src/content/blog/ai/<slug>/index.md`; the slug becomes the route `/blog/<slug>`.
@@ -46,9 +51,11 @@ Filter every portal's posts, projects, and work by the active interest: `entry.d
 
 Archive indexes (`/blog`, `/projects`, `/work`) accept `?interest=<id>`; `src/components/InterestFilter.astro` filters the rendered cards client-side. Portal "See all" links and header nav links preserve that query parameter. Query parameters are not new routes. Article/project cards must strip the `fr/` slug prefix (`ArrowCard.astro` does this).
 
-## Pre-existing issues (do not fix unless asked)
+## Validation and pre-existing issues (do not fix unless asked)
 
 The `destination-wheel/` folder contains raw Angular source (not part of the Astro build). `astro check` reports type errors there (`@angular/core` missing, spec files); `eslint .` reports style errors there too. These are pre-existing and do not block `astro build`. Use `pnpm exec astro build` and `pnpm exec eslint src` to validate only the Astro app.
+
+For client-side state fixes (theme, wheel, nav), verify in a browser on `pnpm run dev`: set dark/light, click through several routes including `/fr/...`, and confirm `document.documentElement.classList` and the computed background still match. Playwright MCP is available for this.
 
 ## MCP servers (opencode.json)
 

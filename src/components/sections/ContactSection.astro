@@ -60,7 +60,7 @@ const { locale, animateIndex = 5 } = Astro.props;
       })
     }
     <li class="line-clamp-1">
-      <Link href={`mailto:${SITE.EMAIL}`} aria-label={`Email ${SITE.NAME}`}>
+      <Link href={`mailto:${SITE.EMAIL}`}>
         <span class="inline-flex items-center gap-1.5">
           <Mail size={18} stroke-width={1.75} aria-hidden="true" />
           {SITE.EMAIL}

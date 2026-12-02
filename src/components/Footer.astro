@@ -6,48 +6,59 @@ import Monitor from "lucide-astro/Monitor";
 import Moon from "lucide-astro/Moon";
 import Rss from "lucide-astro/Rss";
 import Sun from "lucide-astro/Sun";
+import { t, type Locale } from "@i18n";
+
+type Props = {
+  locale?: Locale;
+};
+
+const { locale = "en" } = Astro.props;
 
 const iconButtonClass =
-  "group size-8 flex items-center justify-center rounded-full text-black/50 dark:text-white/75 hover:text-black dark:hover:text-white transition-colors duration-300 ease-in-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black/20 dark:focus-visible:ring-white/30";
+  "group flex size-10 items-center justify-center rounded-full text-black/50 transition-colors duration-200 ease-in-out hover:text-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black/20 sm:size-8 dark:text-white/75 dark:hover:text-white dark:focus-visible:ring-white/30";
 ---
 
 <footer class="animate" style="--animate-index: 5">
   <Container>
     <div class="relative">
       <div class="absolute right-0 -top-20">
-        <BackToTop />
+        <BackToTop locale={locale} />
       </div>
     </div>
-    <div class="flex justify-between items-center">
-      <div>
-        &copy; 2026 {`|`} {SITE.NAME}
-      </div>
-      <div class="flex flex-wrap gap-1 items-center">
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <div>&copy; 2026 {`|`} {SITE.NAME}</div>
+      <div class="flex flex-wrap items-center gap-1">
         <button
           id="light-theme-button"
-          aria-label="Light theme"
+          data-theme-choice="light"
+          aria-label={t(locale, "theme.light")}
+          aria-pressed="false"
           class={iconButtonClass}
         >
           <Sun size={18} stroke-width={1.5} aria-hidden="true" />
         </button>
         <button
           id="dark-theme-button"
-          aria-label="Dark theme"
+          data-theme-choice="dark"
+          aria-label={t(locale, "theme.dark")}
+          aria-pressed="false"
           class={iconButtonClass}
         >
           <Moon size={18} stroke-width={1.5} aria-hidden="true" />
         </button>
         <button
           id="system-theme-button"
-          aria-label="System theme"
+          data-theme-choice="system"
+          aria-label={t(locale, "theme.system")}
+          aria-pressed="false"
           class={iconButtonClass}
         >
           <Monitor size={18} stroke-width={1.5} aria-hidden="true" />
         </button>
         <a
           href="/rss.xml"
-          aria-label="RSS feed"
-          title="RSS feed"
+          aria-label={t(locale, "rss.label")}
+          title={t(locale, "rss.label")}
           class={iconButtonClass}
         >
           <Rss size={18} stroke-width={1.5} aria-hidden="true" />
@@ -56,3 +67,25 @@ const iconButtonClass =
     </div>
   </Container>
 </footer>
+
+<style>
+  button[aria-pressed="true"] {
+    color: #1c1917;
+    background-color: rgba(0, 0, 0, 0.06);
+  }
+
+  button svg {
+    transition: transform var(--motion-standard) var(--motion-ease);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    button:hover svg {
+      transform: rotate(-12deg) scale(1.06);
+    }
+  }
+
+  :global(html.dark) button[aria-pressed="true"] {
+    color: #f5f5f4;
+    background-color: rgba(255, 255, 255, 0.08);
+  }
+</style>

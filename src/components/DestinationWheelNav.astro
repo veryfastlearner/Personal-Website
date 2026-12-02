@@ -76,66 +76,88 @@ const homeDestination = getHomeWheelDestination(locale);
 
 <script>
   (function () {
-    const launcher = document.querySelector<HTMLElement>(".wheel-launcher");
-    const overlay = document.getElementById("destination-wheel-overlay");
-    const closeBtn = document.querySelector<HTMLElement>(".wheel-overlay__close");
-    const dialog = document.getElementById("destination-wheel-dialog");
-    if (!launcher || !overlay || !closeBtn || !dialog) return;
+    let cleanupWheel = () => {};
 
-    let previousFocus: HTMLElement | null = null;
+    function initWheel(): void {
+      cleanupWheel();
 
-    function openWheel(): void {
-      previousFocus =
-        document.activeElement instanceof HTMLElement ? document.activeElement : null;
-      overlay!.hidden = false;
-      launcher!.setAttribute("aria-expanded", "true");
-      requestAnimationFrame(() => dialog?.focus());
+      const launcher = document.querySelector<HTMLElement>(".wheel-launcher");
+      const overlay = document.getElementById("destination-wheel-overlay");
+      const backdrop = overlay?.querySelector<HTMLElement>(".wheel-overlay__backdrop");
+      const closeBtn = document.querySelector<HTMLElement>(".wheel-overlay__close");
+      const dialog = document.getElementById("destination-wheel-dialog");
+      if (!launcher || !overlay || !backdrop || !closeBtn || !dialog) return;
+
+      const controller = new AbortController();
+      const { signal } = controller;
+      let previousFocus: HTMLElement | null = null;
+      let previousOverflow = "";
+
+      function openWheel(): void {
+        previousFocus =
+          document.activeElement instanceof HTMLElement ? document.activeElement : null;
+        previousOverflow = document.documentElement.style.overflow;
+        document.documentElement.style.overflow = "hidden";
+        overlay!.hidden = false;
+        launcher!.setAttribute("aria-expanded", "true");
+        requestAnimationFrame(() => dialog?.focus());
+      }
+
+      function closeWheel(): void {
+        const focusTarget = previousFocus;
+        previousFocus = null;
+        overlay!.hidden = true;
+        document.documentElement.style.overflow = previousOverflow;
+        launcher!.setAttribute("aria-expanded", "false");
+        requestAnimationFrame(() => focusTarget?.focus());
+      }
+
+      function trapFocus(event: KeyboardEvent): void {
+        const focusable = Array.from(
+          dialog!.querySelectorAll(
+            "a[href], button:not([disabled]), [tabindex]:not([tabindex='-1']), [role='radio'][tabindex='0']",
+          ),
+        ) as HTMLElement[];
+        if (!focusable.length) return;
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+        if (document.activeElement === dialog) {
+          event.preventDefault();
+          (event.shiftKey ? last : first).focus();
+        } else if (event.shiftKey && document.activeElement === first) {
+          event.preventDefault();
+          last.focus();
+        } else if (!event.shiftKey && document.activeElement === last) {
+          event.preventDefault();
+          first.focus();
+        }
+      }
+
+      launcher.addEventListener("click", openWheel, { signal });
+      closeBtn.addEventListener("click", closeWheel, { signal });
+      backdrop.addEventListener("click", closeWheel, { signal });
+
+      document.addEventListener(
+        "keydown",
+        (event: KeyboardEvent) => {
+          if (overlay!.hidden) return;
+          if (event.key === "Escape") {
+            event.preventDefault();
+            closeWheel();
+          } else if (event.key === "Tab") {
+            trapFocus(event);
+          }
+        },
+        { signal },
+      );
+
+      cleanupWheel = () => {
+        controller.abort();
+        if (!overlay!.hidden) document.documentElement.style.overflow = previousOverflow;
+      };
     }
 
-    function closeWheel(): void {
-      overlay!.hidden = true;
-      launcher!.setAttribute("aria-expanded", "false");
-      requestAnimationFrame(() => previousFocus?.focus());
-      previousFocus = null;
-    }
-
-    launcher.addEventListener("click", openWheel);
-    closeBtn.addEventListener("click", closeWheel);
-    overlay!.addEventListener("click", (event: MouseEvent) => {
-      if (event.target === overlay) closeWheel();
-    });
-
-    document.addEventListener("keydown", (event: KeyboardEvent) => {
-      if (overlay!.hidden) return;
-      if (event.key === "Escape") {
-        event.preventDefault();
-        closeWheel();
-      }
-      if (event.key === "Tab") {
-        trapFocus(event);
-      }
-    });
-
-    function trapFocus(event: KeyboardEvent): void {
-      const focusable = Array.from(
-        dialog!.querySelectorAll(
-          "a[href], button:not([disabled]), [tabindex]:not([tabindex='-1']), [role='radio'][tabindex='0']",
-        ),
-      ) as HTMLElement[];
-      if (!focusable.length) return;
-      const first = focusable[0];
-      const last = focusable[focusable.length - 1];
-      if (document.activeElement === dialog) {
-        event.preventDefault();
-        (event.shiftKey ? last : first).focus();
-      } else if (event.shiftKey && document.activeElement === first) {
-        event.preventDefault();
-        last.focus();
-      } else if (!event.shiftKey && document.activeElement === last) {
-        event.preventDefault();
-        first.focus();
-      }
-    }
+    document.addEventListener("astro:page-load", initWheel);
   })();
 </script>
 
@@ -175,17 +197,22 @@ const homeDestination = getHomeWheelDestination(locale);
       background-color var(--fast) var(--ease-out);
   }
 
-  .wheel-launcher:hover,
   .wheel-launcher:focus-visible {
     max-width: 13.5rem;
     padding: 0.4rem 1.15rem 0.4rem 0.4rem;
     border-color: var(--color-accent);
     background: var(--color-bg-hover);
-  }
-
-  .wheel-launcher:focus-visible {
     outline: 2px solid var(--color-accent);
     outline-offset: 3px;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .wheel-launcher:hover {
+      max-width: 13.5rem;
+      padding: 0.4rem 1.15rem 0.4rem 0.4rem;
+      border-color: var(--color-accent);
+      background: var(--color-bg-hover);
+    }
   }
 
   .wheel-launcher__icon {
@@ -225,12 +252,20 @@ const homeDestination = getHomeWheelDestination(locale);
       transform var(--enter) var(--ease-out);
   }
 
-  .wheel-launcher:hover .wheel-launcher__label,
   .wheel-launcher:focus-visible .wheel-launcher__label {
     max-width: 130px;
     opacity: 1;
     padding-left: 0.65rem;
     transform: translateX(0);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .wheel-launcher:hover .wheel-launcher__label {
+      max-width: 130px;
+      opacity: 1;
+      padding-left: 0.65rem;
+      transform: translateX(0);
+    }
   }
 
   :global(html.dark .wheel-launcher),

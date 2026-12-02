@@ -23,7 +23,7 @@ const links = [
 const { en: enHref, fr: frHref } = await getLocalizedHrefs(pathname);
 ---
 
-<header class="site-header">
+<header class="site-header" transition:animate="none">
   <nav class="glass-nav" aria-label="Main navigation">
     <span class="nav-pill" aria-hidden="true"></span>
     {links.map((item) => {
@@ -48,7 +48,7 @@ const { en: enHref, fr: frHref } = await getLocalizedHrefs(pathname);
     <a
       href={enHref}
       class:list={["nav-item", "lang-item", { active: locale === "en" }]}
-      aria-current={locale === "en" ? "true" : undefined}
+      aria-current={locale === "en" ? "page" : undefined}
       lang="en"
       hreflang="en"
     >
@@ -57,7 +57,7 @@ const { en: enHref, fr: frHref } = await getLocalizedHrefs(pathname);
     <a
       href={frHref}
       class:list={["nav-item", "lang-item", { active: locale === "fr" }]}
-      aria-current={locale === "fr" ? "true" : undefined}
+      aria-current={locale === "fr" ? "page" : undefined}
       lang="fr"
       hreflang="fr"
     >
@@ -87,6 +87,7 @@ const { en: enHref, fr: frHref } = await getLocalizedHrefs(pathname);
   })();
 
   let cleanupNav: (() => void) | undefined;
+  let restoreFrame = 0;
 
   function initNavPill() {
     cleanupNav?.();
@@ -105,18 +106,28 @@ const { en: enHref, fr: frHref } = await getLocalizedHrefs(pathname);
     const canHover = window.matchMedia("(hover: hover) and (pointer: fine)");
     const controller = new AbortController();
     const { signal } = controller;
+    let disposed = false;
 
     const place = (element: HTMLAnchorElement, animate: boolean) => {
-      if (element.offsetWidth === 0) return;
+      if (disposed || element.offsetWidth === 0) return;
 
-      if (!animate) pill.style.transition = "none";
-      pill.style.width = `${element.offsetWidth}px`;
-      pill.style.transform = `translateX(${element.offsetLeft}px)`;
+      cancelAnimationFrame(restoreFrame);
 
       if (!animate) {
-        void pill.offsetWidth;
-        pill.style.transition = "";
+        pill.style.transition = "none";
+        pill.style.width = `${element.offsetWidth}px`;
+        pill.style.transform = `translateX(${element.offsetLeft}px)`;
+        restoreFrame = requestAnimationFrame(() => {
+          restoreFrame = requestAnimationFrame(() => {
+            if (!disposed) pill.style.transition = "";
+          });
+        });
+        return;
       }
+
+      pill.style.transition = "";
+      pill.style.width = `${element.offsetWidth}px`;
+      pill.style.transform = `translateX(${element.offsetLeft}px)`;
     };
 
     place(active, false);
@@ -153,7 +164,7 @@ const { en: enHref, fr: frHref } = await getLocalizedHrefs(pathname);
 
     const reposition = () => place(active, false);
 
-    window.addEventListener("resize", reposition, { signal });
+    window.addEventListener("resize", reposition, { signal, passive: true });
     window.addEventListener("pageshow", reposition, { signal });
 
     document.fonts?.ready.then(reposition).catch(() => {});
@@ -162,6 +173,8 @@ const { en: enHref, fr: frHref } = await getLocalizedHrefs(pathname);
     observer.observe(nav);
 
     cleanupNav = () => {
+      disposed = true;
+      cancelAnimationFrame(restoreFrame);
       controller.abort();
       observer.disconnect();
     };
@@ -202,11 +215,17 @@ const { en: enHref, fr: frHref } = await getLocalizedHrefs(pathname);
     box-shadow: 0 4px 20px rgba(0, 0, 0, 0.035);
 
     transform-origin: top center;
-    transition: transform 350ms cubic-bezier(0.4, 0, 0.2, 1);
+    transition: transform var(--motion-slow) var(--motion-ease);
   }
 
   :global(html.scrolled) .glass-nav {
-    transform: scale(0.9);
+    transform: scale(0.96);
+  }
+
+  @media (min-width: 640px) {
+    :global(html.scrolled) .glass-nav {
+      transform: scale(0.9);
+    }
   }
 
   .nav-pill {
@@ -226,14 +245,18 @@ const { en: enHref, fr: frHref } = await getLocalizedHrefs(pathname);
   .glass-nav.is-ready .nav-pill {
     opacity: 1;
     transition:
-      transform 320ms cubic-bezier(0.4, 0, 0.2, 1),
-      width 320ms cubic-bezier(0.4, 0, 0.2, 1),
-      opacity 180ms cubic-bezier(0.4, 0, 0.2, 1);
+      transform var(--motion-slow) var(--motion-ease),
+      width var(--motion-slow) var(--motion-ease),
+      opacity var(--motion-fast) var(--motion-ease);
   }
 
   .nav-item {
     position: relative;
 
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 40px;
     padding: 9px clamp(5px, 1.6vw, 16px);
     border-radius: 9999px;
 
@@ -248,8 +271,8 @@ const { en: enHref, fr: frHref } = await getLocalizedHrefs(pathname);
     -webkit-tap-highlight-color: transparent;
 
     transition:
-      transform 320ms cubic-bezier(0.4, 0, 0.2, 1),
-      color 320ms cubic-bezier(0.4, 0, 0.2, 1);
+      transform var(--motion-slow) var(--motion-ease),
+      color var(--motion-slow) var(--motion-ease);
   }
 
   .nav-item.active {
@@ -277,7 +300,8 @@ const { en: enHref, fr: frHref } = await getLocalizedHrefs(pathname);
   }
 
   .lang-item {
-    padding: 9px clamp(5px, 1.1vw, 12px);
+    min-width: 36px;
+    padding-inline: clamp(5px, 1.1vw, 12px);
     font-size: clamp(9.5px, 2.4vw, 12px);
     font-weight: 600;
     letter-spacing: 0.04em;

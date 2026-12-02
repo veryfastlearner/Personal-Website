@@ -53,6 +53,10 @@ const en = {
   "backToTop": "Back to top",
   "backToBlog": "Back to blog",
   "backToProjects": "Back to projects",
+  "theme.light": "Light theme",
+  "theme.dark": "Dark theme",
+  "theme.system": "System theme",
+  "rss.label": "RSS feed",
   "demo": "demo",
   "repo": "repo",
 
@@ -155,6 +159,10 @@ const fr: Record<keyof typeof en, string> = {
   "backToTop": "Retour en haut",
   "backToBlog": "Retour au blog",
   "backToProjects": "Retour aux projets",
+  "theme.light": "Thème clair",
+  "theme.dark": "Thème sombre",
+  "theme.system": "Thème système",
+  "rss.label": "Flux RSS",
   "demo": "démo",
   "repo": "repo",
 

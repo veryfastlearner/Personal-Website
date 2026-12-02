@@ -383,11 +383,17 @@ const labels = {
     opacity: 0.45;
   }
 
-  .wheel__segment:hover .wheel__sector,
   .wheel__segment:focus-visible .wheel__sector,
   .wheel__segment.is-selected .wheel__sector {
     fill: var(--color-sector-hover);
     stroke: rgba(212, 169, 106, 0.55);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .wheel__segment:hover .wheel__sector {
+      fill: var(--color-sector-hover);
+      stroke: rgba(212, 169, 106, 0.55);
+    }
   }
 
   .wheel__segment.is-selected .wheel__sector {
@@ -410,9 +416,14 @@ const labels = {
   }
 
   .wheel__segment.is-selected .wheel__label,
-  .wheel__segment:hover .wheel__label,
   .wheel__segment:focus-visible .wheel__label {
     opacity: 1;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .wheel__segment:hover .wheel__label {
+      opacity: 1;
+    }
   }
 
   .wheel__pip {
@@ -429,8 +440,14 @@ const labels = {
   }
 
   .wheel__segment.is-selected .wheel__label-index,
-  .wheel__segment:hover .wheel__label-index {
+  .wheel__segment:focus-visible .wheel__label-index {
     fill: var(--color-accent);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .wheel__segment:hover .wheel__label-index {
+      fill: var(--color-accent);
+    }
   }
 
   .wheel__label-name {
@@ -484,7 +501,6 @@ const labels = {
     transition: fill var(--fast) var(--ease-out);
   }
 
-  .wheel__hub:hover .wheel__hub-bg,
   .wheel__hub:focus-visible .wheel__hub-bg,
   .wheel__hub.is-selected .wheel__hub-bg {
     stroke: var(--color-accent);
@@ -492,22 +508,39 @@ const labels = {
     fill: var(--color-sector-active);
   }
 
-  .wheel__hub:hover .wheel__hub-ring,
   .wheel__hub:focus-visible .wheel__hub-ring,
   .wheel__hub.is-selected .wheel__hub-ring {
     stroke: rgba(212, 169, 106, 0.55);
   }
 
-  .wheel__hub:hover .wheel__hub-mark,
   .wheel__hub:focus-visible .wheel__hub-mark,
   .wheel__hub.is-selected .wheel__hub-mark {
     color: var(--color-accent);
   }
 
-  .wheel__hub:hover .wheel__hub-brand,
   .wheel__hub:focus-visible .wheel__hub-brand,
   .wheel__hub.is-selected .wheel__hub-brand {
     fill: var(--color-text);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .wheel__hub:hover .wheel__hub-bg {
+      stroke: var(--color-accent);
+      stroke-width: 1.5;
+      fill: var(--color-sector-active);
+    }
+
+    .wheel__hub:hover .wheel__hub-ring {
+      stroke: rgba(212, 169, 106, 0.55);
+    }
+
+    .wheel__hub:hover .wheel__hub-mark {
+      color: var(--color-accent);
+    }
+
+    .wheel__hub:hover .wheel__hub-brand {
+      fill: var(--color-text);
+    }
   }
 
   .wheel__hub:focus-visible {
@@ -607,13 +640,15 @@ const labels = {
     transition: transform var(--fast) var(--ease-out);
   }
 
-  .wheel__explore:hover:not(:disabled) {
-    background: var(--color-accent-hover);
-    border-color: var(--color-accent-hover);
-  }
+  @media (hover: hover) and (pointer: fine) {
+    .wheel__explore:hover:not(:disabled) {
+      background: var(--color-accent-hover);
+      border-color: var(--color-accent-hover);
+    }
 
-  .wheel__explore:hover:not(:disabled) .wheel__arrow {
-    transform: translateX(3px);
+    .wheel__explore:hover:not(:disabled) .wheel__arrow {
+      transform: translateX(3px);
+    }
   }
 
   .wheel__explore:focus-visible {

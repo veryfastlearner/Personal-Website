@@ -12,19 +12,15 @@ const base = locale === "fr" ? "/fr" : "";
 const slug = entry.slug.replace(/^fr\//, "");
 ---
 
-<a href={`${base}/${entry.collection}/${slug}`} class="relative group flex flex-nowrap py-3 px-4 pr-10 rounded-lg border border-black/15 dark:border-white/20 hover:bg-black/5 dark:hover:bg-white/5 hover:text-black dark:hover:text-white transition-colors duration-300 ease-in-out">
-  <div class="flex flex-col flex-1 truncate">
-    <div class="font-semibold">
-      {entry.data.title}
-    </div>
-    <div class="text-sm">
-      {entry.data.description}
-    </div>
-  </div>
+<a href={`${base}/${entry.collection}/${slug}`} class="arrow-card group flex flex-nowrap rounded-lg py-3 pl-4 pr-10">
+  <span class="flex min-w-0 flex-1 flex-col">
+    <span class="truncate font-semibold">{entry.data.title}</span>
+    <span class="truncate text-sm">{entry.data.description}</span>
+  </span>
   <ArrowRight
     size={18}
     stroke-width={2}
     aria-hidden="true"
-    class="absolute top-1/2 right-3 -translate-y-1/2 transition-transform duration-300 ease-in-out group-hover:translate-x-0.5"
+    class="arrow-card__icon absolute right-3 top-1/2"
   />
 </a>
