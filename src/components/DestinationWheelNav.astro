@@ -92,24 +92,36 @@ const homeDestination = getHomeWheelDestination(locale);
       const { signal } = controller;
       let previousFocus: HTMLElement | null = null;
       let previousOverflow = "";
+      let isOpen = false;
 
-      function openWheel(): void {
-        previousFocus =
-          document.activeElement instanceof HTMLElement ? document.activeElement : null;
-        previousOverflow = document.documentElement.style.overflow;
-        document.documentElement.style.overflow = "hidden";
-        overlay!.hidden = false;
-        launcher!.setAttribute("aria-expanded", "true");
-        requestAnimationFrame(() => dialog?.focus());
-      }
-
-      function closeWheel(): void {
-        const focusTarget = previousFocus;
-        previousFocus = null;
+      function reset(): void {
         overlay!.hidden = true;
         document.documentElement.style.overflow = previousOverflow;
         launcher!.setAttribute("aria-expanded", "false");
-        requestAnimationFrame(() => focusTarget?.focus());
+        previousFocus = null;
+        isOpen = false;
+      }
+
+      function openWheel(): void {
+        if (isOpen) return;
+        previousFocus =
+          document.activeElement instanceof HTMLElement ? document.activeElement : null;
+        previousOverflow = document.documentElement.style.overflow;
+        isOpen = true;
+        document.documentElement.style.overflow = "hidden";
+        overlay!.hidden = false;
+        launcher!.setAttribute("aria-expanded", "true");
+        requestAnimationFrame(() => dialog!.focus());
+      }
+
+      function closeWheel(): void {
+        if (!isOpen) return;
+        const focusTarget = previousFocus;
+        reset();
+        requestAnimationFrame(() => {
+          if (focusTarget?.isConnected) focusTarget.focus();
+          else launcher!.focus();
+        });
       }
 
       function trapFocus(event: KeyboardEvent): void {
@@ -140,7 +152,7 @@ const homeDestination = getHomeWheelDestination(locale);
       document.addEventListener(
         "keydown",
         (event: KeyboardEvent) => {
-          if (overlay!.hidden) return;
+          if (!isOpen) return;
           if (event.key === "Escape") {
             event.preventDefault();
             closeWheel();
@@ -153,11 +165,12 @@ const homeDestination = getHomeWheelDestination(locale);
 
       cleanupWheel = () => {
         controller.abort();
-        if (!overlay!.hidden) document.documentElement.style.overflow = previousOverflow;
+        if (isOpen) reset();
       };
     }
 
     document.addEventListener("astro:page-load", initWheel);
+    document.addEventListener("astro:before-swap", () => cleanupWheel());
   })();
 </script>
 
@@ -189,6 +202,8 @@ const homeDestination = getHomeWheelDestination(locale);
     color: var(--color-text);
     box-shadow: 0 12px 32px -12px rgba(0, 0, 0, 0.75);
     cursor: pointer;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
     font: inherit;
     transition:
       max-width var(--enter) var(--ease-out),
@@ -327,6 +342,8 @@ const homeDestination = getHomeWheelDestination(locale);
     background: transparent;
     color: var(--color-text);
     cursor: pointer;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
     transition:
       background-color var(--fast) var(--ease-out),
       border-color var(--fast) var(--ease-out);

@@ -42,6 +42,7 @@ Never hardcode English strings in French pages, including wheel panel text or ar
 
 - UI font is Inter, article prose is Lora (`@fontsource` imports in `Head.astro`, `prose-p:font-serif` in `global.css`). Keep the committed heading classes (`font-semibold`, `text-2xl font-semibold` on post/project titles). Do not reintroduce `.page-title` / `.post-title` / `.hero-title` or fluid `clamp()` sizes — that typography change was deliberately reverted to the latest commit.
 - Astro's `ClientRouter` replaces every `<html>` attribute on client-side navigation, wiping `html.dark` (and `scrolled`). `Head.astro` must call `preloadTheme()` again in its `astro:after-swap` handler; its `is:inline` script is not re-executed after the first load, so state restored only at initial load will be lost on the next navigation.
+- Bundled `<script>`s in `DestinationWheel.astro` / `DestinationWheelNav.astro` also do not re-run after a ClientRouter swap: both re-init on `astro:page-load` with `AbortController` cleanup and re-read the current `data-*` config. Binding wheel listeners only at first load leaves segments dead after any header navigation. Wheel navigation intentionally uses full `window.location.assign`; keep it that way.
 
 ## Blog posts, projects, work, and filtering
 

@@ -362,6 +362,8 @@ const labels = {
   .wheel__segment {
     outline: none;
     cursor: pointer;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
   }
 
   .wheel__segment[aria-disabled="true"],
@@ -467,6 +469,8 @@ const labels = {
   .wheel__hub {
     cursor: pointer;
     outline: none;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
   }
 
   .wheel__hub-ring {
@@ -631,6 +635,8 @@ const labels = {
     letter-spacing: 0.14em;
     text-transform: uppercase;
     cursor: pointer;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
     transition:
       background-color var(--fast) var(--ease-out),
       border-color var(--fast) var(--ease-out);
@@ -747,174 +753,238 @@ const labels = {
 </style>
 
 <script>
-  (function () {
-    const root = document.getElementById("destination-wheel");
-    if (!root) return;
-
-    const destinations = JSON.parse(root.dataset.destinations || "[]");
-    const homeDestination = JSON.parse(root.dataset.home || "{}");
-    const labels = JSON.parse(root.dataset.labels || "{}");
-
-    const segments = Array.from(root.querySelectorAll<HTMLElement>("[data-wheel-index]"));
-    const hub = root.querySelector<HTMLElement>(".wheel__hub");
-    const eyebrow = root.querySelector<HTMLElement>(".wheel__eyebrow");
-    const status = root.querySelector<HTMLElement>(".wheel__status");
-    const country = root.querySelector<HTMLElement>(".wheel__country");
-    const tagline = root.querySelector<HTMLElement>(".wheel__tagline");
-    const copy = root.querySelector<HTMLElement>(".wheel__copy");
-    const explore = root.querySelector<HTMLElement>(".wheel__explore");
-    const announce = root.querySelector<HTMLElement>("#destination-wheel-announce");
-
-    let selectedIndex = 0;
-    let isHomeSelected = false;
-
-    function setSegmentSelected(index: number, home: boolean): void {
-      isHomeSelected = home;
-      selectedIndex = home ? -1 : index;
-
-      segments.forEach((seg, i) => {
-        const selected = !home && i === index;
-        seg.classList.toggle("is-selected", selected);
-        seg.setAttribute("aria-checked", String(selected));
-        seg.tabIndex = selected ? 0 : -1;
-      });
-
-      if (hub) {
-        hub.classList.toggle("is-selected", home);
-        hub.setAttribute("aria-checked", String(home));
-      }
-
-      updatePanel();
+  (() => {
+    interface WheelItem {
+      id: string;
+      route: string;
+      name: string;
+      tagline: string;
+      copy: string;
+      available: boolean;
     }
 
-    function updatePanel(): void {
-      const dest = isHomeSelected ? homeDestination : destinations[selectedIndex] ?? destinations[0];
-      if (!dest) return;
+    let cleanupWheel = () => {};
 
-      const n = isHomeSelected ? 0 : selectedIndex + 1;
-      if (eyebrow) {
-        eyebrow.textContent = isHomeSelected
-          ? labels.portalHome
-          : `${n.toString().padStart(2, "0")} / ${labels.portalDestination}`;
-      }
-      if (status) {
-        status.textContent = dest.available ? labels.statusAvailable : labels.statusComing;
-        status.classList.toggle("is-coming-soon", !dest.available);
-      }
-      if (country) country.textContent = dest.name;
-      if (tagline) tagline.textContent = dest.tagline;
-      if (copy) copy.textContent = dest.copy;
+    function initWheel(): void {
+      cleanupWheel();
 
-      if (explore) {
-        const isButton = explore as HTMLButtonElement;
-        isButton.disabled = !dest.available;
-        const span = explore.querySelector("span");
-        if (span) {
-          if (isHomeSelected) {
-            span.textContent = labels.exploreHome;
-          } else if (dest.available) {
-            span.textContent = `${labels.exploreAvailable} ${dest.name}`;
-          } else {
-            span.textContent = labels.exploreComing;
+      const root = document.getElementById("destination-wheel");
+      if (!root) return;
+
+      const destinations = JSON.parse(root.dataset.destinations || "[]") as WheelItem[];
+      const homeDestination = JSON.parse(root.dataset.home || "{}") as WheelItem;
+      const labels = JSON.parse(root.dataset.labels || "{}") as Record<string, string>;
+
+      const segments = Array.from(root.querySelectorAll<SVGGElement>("[data-wheel-index]"));
+      const hub = root.querySelector<SVGGElement>(".wheel__hub");
+      const eyebrow = root.querySelector<HTMLElement>(".wheel__eyebrow");
+      const status = root.querySelector<HTMLElement>(".wheel__status");
+      const country = root.querySelector<HTMLElement>(".wheel__country");
+      const tagline = root.querySelector<HTMLElement>(".wheel__tagline");
+      const copy = root.querySelector<HTMLElement>(".wheel__copy");
+      const explore = root.querySelector<HTMLButtonElement>(".wheel__explore");
+      const announce = root.querySelector<HTMLElement>("#destination-wheel-announce");
+
+      const controller = new AbortController();
+      const { signal } = controller;
+
+      let selectedIndex = -1;
+      let isHomeSelected = false;
+      let navigating = false;
+
+      function selectedDestination(): WheelItem | undefined {
+        return isHomeSelected ? homeDestination : destinations[selectedIndex] ?? destinations[0];
+      }
+
+      function updatePanel(): void {
+        const dest = selectedDestination();
+        if (!dest) return;
+
+        const n = isHomeSelected ? 0 : selectedIndex + 1;
+        if (eyebrow) {
+          eyebrow.textContent = isHomeSelected
+            ? labels.portalHome
+            : `${n.toString().padStart(2, "0")} / ${labels.portalDestination}`;
+        }
+        if (status) {
+          status.textContent = dest.available ? labels.statusAvailable : labels.statusComing;
+          status.classList.toggle("is-coming-soon", !dest.available);
+        }
+        if (country) country.textContent = dest.name;
+        if (tagline) tagline.textContent = dest.tagline;
+        if (copy) copy.textContent = dest.copy;
+
+        if (explore) {
+          explore.disabled = !dest.available;
+          const span = explore.querySelector("span");
+          if (span) {
+            if (isHomeSelected) {
+              span.textContent = labels.exploreHome;
+            } else if (dest.available) {
+              span.textContent = `${labels.exploreAvailable} ${dest.name}`;
+            } else {
+              span.textContent = labels.exploreComing;
+            }
           }
         }
+
+        if (announce) {
+          announce.textContent = dest.available
+            ? `${dest.name}: ${labels.announceAvailable}`
+            : `${dest.name}, ${labels.announceComing}`;
+        }
       }
 
-      if (announce) {
-        announce.textContent = dest.available
-          ? `${dest.name}: ${labels.announceAvailable}`
-          : `${dest.name}, ${labels.announceComing}`;
+      function setSegmentSelected(index: number, home: boolean): void {
+        const nextIndex = home ? -1 : index;
+        if (nextIndex === selectedIndex && home === isHomeSelected) return;
+        selectedIndex = nextIndex;
+        isHomeSelected = home;
+
+        segments.forEach((seg, i) => {
+          const selected = !home && i === index;
+          seg.classList.toggle("is-selected", selected);
+          seg.setAttribute("aria-checked", String(selected));
+          seg.tabIndex = selected ? 0 : -1;
+        });
+
+        if (hub) {
+          hub.classList.toggle("is-selected", home);
+          hub.setAttribute("aria-checked", String(home));
+        }
+
+        updatePanel();
       }
-    }
 
-    function navigateTo(route: string): void {
-      window.location.assign(route);
-    }
+      function navigateTo(route: string | undefined): void {
+        if (!route || navigating) return;
+        navigating = true;
+        window.location.assign(route);
+      }
 
-    function focusSegment(index: number): void {
-      const seg = segments[index];
-      if (seg && typeof seg.focus === "function") seg.focus();
-    }
+      function segmentFrom(target: EventTarget | null): SVGGElement | undefined {
+        if (!(target instanceof Element)) return undefined;
+        const seg = target.closest("[data-wheel-index]");
+        return seg instanceof SVGGElement ? seg : undefined;
+      }
 
-    function focusHome(): void {
-      if (hub && typeof hub.focus === "function") hub.focus();
-    }
+      function indexOfSegment(seg: SVGGElement): number {
+        return Number(seg.dataset.wheelIndex);
+      }
 
-    segments.forEach((seg, index) => {
-      const dest = destinations[index];
-      seg.addEventListener("pointerenter", () => setSegmentSelected(index, false));
-      seg.addEventListener("focusin", () => setSegmentSelected(index, false));
-      seg.addEventListener("click", () => {
-        navigateTo(dest.route);
-      });
-      seg.addEventListener("keydown", (event: KeyboardEvent) => {
-        const count = segments.length;
-        if (!count) return;
-        let next: number | null = null;
-        switch (event.key) {
-          case "ArrowRight":
-          case "ArrowDown":
-            next = index + 1;
-            break;
-          case "ArrowLeft":
-          case "ArrowUp":
-            next = index - 1;
-            break;
-          case "Home":
-          case "h":
-          case "H":
-            event.preventDefault();
-            setSegmentSelected(0, true);
-            focusHome();
-            return;
-          case "End":
-            next = count - 1;
-            break;
-          case "Enter":
-          case " ":
-            event.preventDefault();
-            navigateTo(dest.route);
-            return;
-          default:
-            return;
+      function selectFromTarget(target: EventTarget | null): void {
+        if (!(target instanceof Element)) return;
+        if (target.closest(".wheel__hub")) {
+          setSegmentSelected(0, true);
+          return;
         }
-        if (next !== null) {
-          event.preventDefault();
-          setSegmentSelected(((next % count) + count) % count, false);
-          focusSegment(((next % count) + count) % count);
-        }
-      });
-    });
+        const seg = segmentFrom(target);
+        if (seg) setSegmentSelected(indexOfSegment(seg), false);
+      }
 
-    if (hub) {
-      hub.addEventListener("pointerenter", () => setSegmentSelected(0, true));
-      hub.addEventListener("focusin", () => setSegmentSelected(0, true));
-      hub.addEventListener("click", () => navigateTo(homeDestination.route ?? "/"));
-      hub.addEventListener("keydown", (event: KeyboardEvent) => {
-        if (event.key === "Enter" || event.key === " ") {
-          event.preventDefault();
-          navigateTo(homeDestination.route ?? "/");
-        } else if (event.key === "ArrowDown" || event.key === "ArrowRight") {
-          event.preventDefault();
-          setSegmentSelected(0, false);
-          focusSegment(0);
-        }
-      });
+      root.addEventListener(
+        "pointerdown",
+        (event) => selectFromTarget(event.target),
+        { signal },
+      );
+
+      root.addEventListener(
+        "pointerover",
+        (event) => {
+          if ((event as PointerEvent).pointerType === "touch") return;
+          selectFromTarget(event.target);
+        },
+        { signal },
+      );
+
+      root.addEventListener(
+        "focusin",
+        (event) => selectFromTarget(event.target),
+        { signal },
+      );
+
+      root.addEventListener(
+        "click",
+        (event) => {
+          if (!(event.target instanceof Element)) return;
+          if (event.target.closest(".wheel__explore")) {
+            navigateTo(selectedDestination()?.route);
+            return;
+          }
+          if (event.target.closest(".wheel__hub")) {
+            navigateTo(homeDestination.route || "/");
+            return;
+          }
+          const seg = segmentFrom(event.target);
+          if (seg) navigateTo(destinations[indexOfSegment(seg)]?.route);
+        },
+        { signal },
+      );
+
+      root.addEventListener(
+        "keydown",
+        (event: KeyboardEvent) => {
+          if (!(event.target instanceof Element)) return;
+          const onHub = Boolean(event.target.closest(".wheel__hub"));
+          const seg = segmentFrom(event.target);
+          if (!onHub && !seg) return;
+
+          const count = segments.length;
+          if (!count) return;
+          const index = seg ? indexOfSegment(seg) : 0;
+
+          switch (event.key) {
+            case "ArrowRight":
+            case "ArrowDown": {
+              event.preventDefault();
+              const next = (index + 1) % count;
+              setSegmentSelected(next, false);
+              segments[next]?.focus();
+              break;
+            }
+            case "ArrowLeft":
+            case "ArrowUp": {
+              event.preventDefault();
+              const next = (index - 1 + count) % count;
+              setSegmentSelected(next, false);
+              segments[next]?.focus();
+              break;
+            }
+            case "Home":
+            case "h":
+            case "H":
+              event.preventDefault();
+              setSegmentSelected(0, true);
+              hub?.focus();
+              break;
+            case "End": {
+              event.preventDefault();
+              const last = count - 1;
+              setSegmentSelected(last, false);
+              segments[last]?.focus();
+              break;
+            }
+            case "Enter":
+            case " ":
+              event.preventDefault();
+              if (onHub) navigateTo(homeDestination.route || "/");
+              else navigateTo(destinations[index]?.route);
+              break;
+            default:
+              break;
+          }
+        },
+        { signal },
+      );
+
+      const initialId = root.dataset.active || destinations[0]?.id || "home";
+      const initialIndex = destinations.findIndex((d) => d.id === initialId);
+      if (initialId === "home") setSegmentSelected(0, true);
+      else setSegmentSelected(initialIndex >= 0 ? initialIndex : 0, false);
+
+      cleanupWheel = () => controller.abort();
     }
 
-    if (explore) {
-      explore.addEventListener("click", () => {
-        const dest = isHomeSelected ? homeDestination : destinations[selectedIndex] ?? destinations[0];
-        navigateTo(dest.route);
-      });
-    }
-
-    const initialId = root.dataset.active || destinations[0]?.id || "home";
-    const initialIndex = destinations.findIndex((d: { id: string }) => d.id === initialId);
-    if (initialId === "home") {
-      setSegmentSelected(0, true);
-    } else {
-      setSegmentSelected(initialIndex >= 0 ? initialIndex : 0, false);
-    }
+    document.addEventListener("astro:page-load", initWheel);
   })();
 </script>
