@@ -36,6 +36,7 @@ const {
     <Head title={`${title} | ${SITE.NAME}`} description={description} image={image} locale={locale} type={type} publishedTime={publishedTime} jsonLd={jsonLd} />
   </head>
   <body>
+    <div class="reading-progress" aria-hidden="true"></div>
     <Header locale={locale} interest={interest} />
     <main>
       <slot />

@@ -1,4 +1,5 @@
 import { defineConfig } from "astro/config";
+import { stripDuplicateTitle } from "./src/lib/remark-strip-title";
 import mdx from "@astrojs/mdx";
 import sitemap from "@astrojs/sitemap";
 import tailwind from "@astrojs/tailwind";
@@ -13,4 +14,7 @@ export default defineConfig({
     },
   },
   integrations: [mdx(), sitemap(), tailwind()],
+  markdown: {
+    remarkPlugins: [stripDuplicateTitle],
+  },
 });

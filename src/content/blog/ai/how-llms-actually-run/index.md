@@ -138,6 +138,8 @@ Today, API keys mostly power **agent harnesses**—the software loop that gives 
 
 For full privacy, you download the **model weights** (usually 4-bit quantized `GGUF` files) and run them locally. Tools like **Ollama** make this a single command (`ollama run llama3`) and expose a local OpenAI-compatible server so harnesses like OpenCode can run completely offline.
 
+That is the main advantage of local AI: your prompts, files, and outputs never leave your device.
+
 The catch is **memory**. To generate tokens fast, the weights and context cache must fit in your **GPU VRAM** (or Apple Silicon **Unified Memory**):
 * **8B models (~5 GB quantized):** Runs smoothly on 8–16 GB VRAM / 16 GB Mac.
 * **14B models (~9 GB quantized):** Needs 12–24 GB VRAM / 24–32 GB Mac.
