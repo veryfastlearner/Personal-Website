@@ -5,7 +5,9 @@ import PageLayout from "@layouts/PageLayout.astro";
 import PostsSection from "@components/sections/PostsSection.astro";
 import WorkSection from "@components/sections/WorkSection.astro";
 import ProjectsSection from "@components/sections/ProjectsSection.astro";
+import CompetitionsSection from "@components/sections/CompetitionsSection.astro";
 import ContactSection from "@components/sections/ContactSection.astro";
+import { getCompetitions } from "@lib/competitions";
 import { SITE, SOCIALS } from "@consts";
 import { t, type Locale } from "@i18n";
 
@@ -18,6 +20,7 @@ const base = locale === "fr" ? "/fr" : "";
 
 const blog = (await getCollection("blog", (p) => p.data.lang === locale))
   .filter((post) => !post.data.draft)
+  .filter((post) => post.data.interests.some((id) => id === "cybersecurity" || id === "ai"))
   .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
   .slice(0, SITE.NUM_POSTS_ON_HOMEPAGE);
 
@@ -29,6 +32,8 @@ const projects = (await getCollection("projects", (p) => p.data.lang === locale)
 const work = (await getCollection("work", (p) => p.data.lang === locale && p.data.featured))
   .sort((a, b) => new Date(b.data.dateStart).valueOf() - new Date(a.data.dateStart).valueOf())
   .slice(0, SITE.NUM_WORKS_ON_HOMEPAGE);
+
+const competitions = getCompetitions(locale, ["cybersecurity", "ai"]);
 
 const siteURL = Astro.site ?? new URL(Astro.url.origin);
 const description = t(locale, "meta.home.description");
@@ -71,7 +76,10 @@ const website = {
       <PostsSection posts={blog} locale={locale} seeAllHref={`${base}/blog`} animateIndex={2} />
       <WorkSection work={work} locale={locale} seeAllHref={`${base}/work`} animateIndex={3} />
       <ProjectsSection projects={projects} locale={locale} seeAllHref={`${base}/projects`} animateIndex={4} />
-      <ContactSection locale={locale} animateIndex={5} />
+      {competitions.length > 0 && (
+        <CompetitionsSection competitions={competitions} locale={locale} animateIndex={5} />
+      )}
+      <ContactSection locale={locale} animateIndex={competitions.length > 0 ? 6 : 5} />
     </div>
   </Container>
 </PageLayout>

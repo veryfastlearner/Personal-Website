@@ -38,10 +38,24 @@ const en = {
   "section.latestPosts": "Latest posts",
   "section.workExperience": "Work Experience",
   "section.recentProjects": "Recent projects",
+  "section.competitions": "Competitions & Hackathons",
   "section.letsConnect": "Let's Connect",
   "seeAll.posts": "See all posts",
   "seeAll.work": "See all work",
   "seeAll.projects": "See all projects",
+
+  "competition.placement.1st": "1st place",
+  "competition.placement.2nd": "2nd place",
+  "competition.placement.6th": "6th place",
+  "competition.category.mlCybersecurity": "Machine Learning for Cybersecurity",
+  "competition.category.ctf": "CTF",
+  "competition.category.agriAiHackathon": "AI Hackathon for Agriculture",
+  "competition.description.mlTriage":
+    "CVE Triage: classify CVE advisories by attack vector, complexity, privileges, impact and weakness family using text and metadata.",
+  "competition.description.activeDirectoryLab":
+    "Tools used: NetExec, BloodHound and other Active Directory enumeration and analysis tooling.",
+  "competition.description.hackTheHarvest":
+    "Mainly used computer vision with TensorFlow.js to detect diseases in olive leaves.",
 
   "connect.blurb":
     "If you want to get in touch with me about something or just to say hi, reach out on social media or send me an email.",
@@ -135,7 +149,7 @@ const fr: Record<keyof typeof en, string> = {
   "nav.work": "Expérience",
   "nav.projects": "Projets",
 
-  "home.greeting": "Bonjour, je suis Ben",
+  "home.greeting": "Bonjour, je suis Ben Mim Ahmed",
   "home.title":
     "Élève Ingénieur en TIC | Orienté Cybersécurité Offensive & Tests d'Intrusion",
   "home.summary":
@@ -144,10 +158,24 @@ const fr: Record<keyof typeof en, string> = {
   "section.latestPosts": "Derniers articles",
   "section.workExperience": "Expérience",
   "section.recentProjects": "Projets récents",
+  "section.competitions": "Compétitions et hackathons",
   "section.letsConnect": "Contact",
   "seeAll.posts": "Voir tous les articles",
   "seeAll.work": "Voir toute l'expérience",
   "seeAll.projects": "Voir tous les projets",
+
+  "competition.placement.1st": "1re place",
+  "competition.placement.2nd": "2e place",
+  "competition.placement.6th": "6e place",
+  "competition.category.mlCybersecurity": "Apprentissage automatique pour la cybersécurité",
+  "competition.category.ctf": "CTF",
+  "competition.category.agriAiHackathon": "Hackathon IA pour l'agriculture",
+  "competition.description.mlTriage":
+    "Triage CVE : classer les avis CVE par vecteur d'attaque, complexité, privilèges, impact et famille de faiblesse à partir du texte et des métadonnées.",
+  "competition.description.activeDirectoryLab":
+    "Outils utilisés : NetExec, BloodHound et autres outils d'énumération et d'analyse Active Directory.",
+  "competition.description.hackTheHarvest":
+    "Principalement utilisé la vision par ordinateur avec TensorFlow.js pour détecter les maladies sur les feuilles d'olivier.",
 
   "connect.blurb":
     "Si vous souhaitez me contacter pour quoi que ce soit ou simplement dire bonjour, retrouvez-moi sur les réseaux sociaux ou envoyez-moi un e-mail.",

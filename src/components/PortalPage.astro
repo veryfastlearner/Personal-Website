@@ -5,7 +5,9 @@ import PageLayout from "@layouts/PageLayout.astro";
 import PostsSection from "@components/sections/PostsSection.astro";
 import WorkSection from "@components/sections/WorkSection.astro";
 import ProjectsSection from "@components/sections/ProjectsSection.astro";
+import CompetitionsSection from "@components/sections/CompetitionsSection.astro";
 import ContactSection from "@components/sections/ContactSection.astro";
+import { getCompetitions } from "@lib/competitions";
 import {
   getWheelDestination,
   isContentInterestId,
@@ -43,6 +45,11 @@ const work = (await getCollection("work", (p) => p.data.lang === locale))
   .filter(hasInterest)
   .sort((a, b) => new Date(b.data.dateStart).valueOf() - new Date(a.data.dateStart).valueOf())
   .slice(0, SITE.NUM_WORKS_ON_HOMEPAGE);
+
+const competitions = getCompetitions(
+  locale,
+  activeInterest ? [activeInterest] : ["cybersecurity", "ai"],
+);
 
 const interestQuery = `?interest=${destination}`;
 const title = dest.name;
@@ -82,7 +89,10 @@ const description = dest.tagline;
         seeAllHref={`${base}/projects${interestQuery}`}
         animateIndex={4}
       />
-      <ContactSection locale={locale} animateIndex={5} />
+      {competitions.length > 0 && (
+        <CompetitionsSection competitions={competitions} locale={locale} animateIndex={5} />
+      )}
+      <ContactSection locale={locale} animateIndex={competitions.length > 0 ? 6 : 5} />
     </div>
   </Container>
 </PageLayout>

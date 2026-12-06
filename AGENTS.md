@@ -48,7 +48,7 @@ Never hardcode English strings in French pages, including wheel panel text or ar
 
 Content collections: `blog`, `projects`, `work` in `src/content/`. Frontmatter includes `lang` (default `en`), `draft?`, and `interests: ContentInterestId[]` (default `["cybersecurity"]`). Blog posts live in `src/content/blog/<slug>/index.md`; AI posts live under `src/content/blog/ai/<slug>/index.md`; the slug becomes the route `/blog/<slug>`.
 
-Filter every portal's posts, projects, and work by the active interest: `entry.data.interests.includes(interestId)`. Do not copy content into another interest just to fill a section. Current non-default assignments: `src/content/blog/ai/recap-workshop/index.md` → `["ai"]`; `src/content/work/en|fr/junior-entreprise.md` → `["dev"]`.
+Filter every portal's posts, projects, and work by the active interest: `entry.data.interests.includes(interestId)`. Do not copy content into another interest just to fill a section. Current non-default assignments: `src/content/blog/ai/recap-workshop/index.md` → `["ai"]`; `src/content/blog/fr/fibre-optique-connectique-et-soudure/index.md` → `["physics"]`; `src/content/work/en|fr/junior-entreprise.md` → `["dev"]`. The Home/cyber portal's "Latest posts" (`Home.astro`) is restricted to `cybersecurity` or `ai` interests — physics/dev/data posts must never appear there.
 
 Archive indexes (`/blog`, `/projects`, `/work`) accept `?interest=<id>`; `src/components/InterestFilter.astro` filters the rendered cards client-side. Portal "See all" links and header nav links preserve that query parameter. Query parameters are not new routes. Article/project cards must strip the `fr/` slug prefix (`ArrowCard.astro` does this).
 

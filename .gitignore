@@ -19,5 +19,15 @@ pnpm-debug.log*
 .env
 .env.production
 
-# macOS-specific files
-.DS_Store
+# Angular destination wheel (raw source, not part of Astro build)
+destination-wheel/
+
+# logs
+dev.log
+
+# personal notes
+notes-blog/
+plans/
+
+# Playwright test artifacts
+.playwright-mcp/
