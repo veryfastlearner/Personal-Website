@@ -120,7 +120,8 @@ Once you pick a model, your first real engineering choice is **where the compute
   <text x="616" y="323" text-anchor="middle" font-size="14" font-weight="bold" fill="#0f172a">Laptop / PC (LLM)</text>
   <text x="616" y="343" text-anchor="middle" font-size="11" fill="#047857">GPU VRAM / Unified Memory</text>
 
-  <text x="616" y="394" text-anchor="middle" font-size="13" font-weight="bold" fill="#065f46">Full Privacy — Zero Data Leaves Device</text>
+  <text x="616" y="390" text-anchor="middle" font-size="13" font-weight="bold" fill="#065f46">Full Privacy — Main Advantage of Local AI</text>
+  <text x="616" y="408" text-anchor="middle" font-size="11" font-weight="bold" fill="#065f46">Zero Data Leaves Device</text>
 </svg>
 
 ### Cloud: API Keys & Agent Harnesses
