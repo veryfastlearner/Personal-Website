@@ -139,13 +139,6 @@ Today, API keys mostly power **agent harnesses**—the software loop that gives 
 
 For full privacy, you download the **model weights** (usually 4-bit quantized `GGUF` files) and run them locally. Tools like **Ollama** make this a single command (`ollama run llama3`) and expose a local OpenAI-compatible server so harnesses like OpenCode can run completely offline.
 
-That is the main advantage of local AI: your prompts, files, and outputs never leave your device.
-
-The catch is **memory**. To generate tokens fast, the weights and context cache must fit in your **GPU VRAM** (or Apple Silicon **Unified Memory**):
-* **8B models (~5 GB quantized):** Runs smoothly on 8–16 GB VRAM / 16 GB Mac.
-* **14B models (~9 GB quantized):** Needs 12–24 GB VRAM / 24–32 GB Mac.
-* **32B–70B models (20–40+ GB):** Demands high-end GPUs (24–48 GB+) or 64 GB+ Macs.
-
 ---
 
 ## 2. Giving an LLM Your Data: Fine-Tuning vs. RAG
@@ -231,11 +224,3 @@ Base models don't know your private files. You have two ways to bridge that gap:
 
 * **Fine-Tuning** retrains the model on specific data, permanently altering its weights. Use it for **style, tone, or specialized behavior**—not for facts that change weekly.
 * **RAG** converts your files and the user's prompt into numerical **vectors** (coordinates in space). At query time, the vector database measures **vector distance** (cosine similarity), grabs the closest matching file chunks, and sends them to the LLM alongside the prompt.
-
-| | Fine-Tuning | RAG |
-| :--- | :--- | :--- |
-| **Best For** | Tone, structure, domain behavior | Private, live, or changing knowledge |
-| **Updating Data** | Requires retraining | Drop new files into the Vector DB |
-| **Hallucinations** | Higher | Lower (grounded in retrieved text) |
-
-Pick **RAG** for knowledge, **Fine-Tuning** for behavior, **Ollama** for privacy, and **locked-down API keys** for cloud harnesses—and you have the entire modern AI engineering stack mapped out.
