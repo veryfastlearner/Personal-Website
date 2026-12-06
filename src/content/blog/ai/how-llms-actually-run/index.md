@@ -54,6 +54,25 @@ It's accurate, but I prefer something simpler like this one:
   <text x="480" y="202" text-anchor="middle" font-size="11" font-style="italic" fill="#7e22ce">Cloud APIs &amp; Local Open Weights</text>
 </svg>
 
+## Definitions
+
+A few terms used below, in plain language:
+
+- **AI / ML / DL / GenAI** — Artificial Intelligence is the broad field; Machine Learning learns patterns from data; Deep Learning uses neural networks; Generative AI creates new content.
+- **LLM (Large Language Model)** — a program that predicts and writes text in response to a prompt. ChatGPT, Sonnet, and Gemini are well-known examples.
+- **Prompt / chunk** — the text you send is the prompt; a chunk is a small piece of a file that can be retrieved later.
+- **Model weights** — the learned numbers inside a model. "Open weights" means you can download them.
+- **Quantization / GGUF / 4-bit** — quantization stores weights with fewer bits to shrink the file; GGUF is a common format for local models.
+- **Cloud server / API / API key** — an API lets software talk to a remote service; the key is the secret used to authenticate and bill that access.
+- **Agent harness / agent loop / stateless** — a harness lets an LLM call tools in a loop (act, observe, adjust). Stateless means it only knows what you send in the current prompt.
+- **CLI / Node.js / npm** — a CLI is a text-command program; Node.js runs JavaScript outside the browser and npm installs its packages.
+- **`.env` / `.gitignore`** — `.env` holds local secrets; `.gitignore` keeps files out of version control.
+- **VRAM / Unified Memory** — the fast memory that holds model weights and active context while the model generates text.
+- **Fine-tuning** — extra training that changes the model's weights, usually to teach style or behavior.
+- **RAG / vector database / cosine similarity** — RAG stores file chunks as numeric vectors, finds the closest ones to your prompt, and sends them to the model; the weights stay unchanged.
+- **OpenAI-compatible server** — a local service that speaks the same API format as OpenAI, so tools can point at it instead of the cloud.
+- **Spend cap / secret scanner** — a billing limit, and a tool that flags leaked keys by their recognizable prefixes.
+
 ---
 
 ## 1. Cloud vs. Local Execution
@@ -224,3 +243,5 @@ Base models don't know your private files. You have two ways to bridge that gap:
 
 * **Fine-Tuning** retrains the model on specific data, permanently altering its weights. Use it for **style, tone, or specialized behavior**—not for facts that change weekly.
 * **RAG** converts your files and the user's prompt into numerical **vectors** (coordinates in space). At query time, the vector database measures **vector distance** (cosine similarity), grabs the closest matching file chunks, and sends them to the LLM alongside the prompt.
+
+(Example: ask "What did I promise in my meeting notes?" — RAG finds the matching note chunk, a local model reads it through Ollama, and the answer stays on your laptop.)
